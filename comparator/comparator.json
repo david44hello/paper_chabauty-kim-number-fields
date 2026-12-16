@@ -1,0 +1,43 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "ChabautyKim",
+  "definition_names": [],
+  "theorem_names": [
+    "ChabautyKim.sec3_R_bounds",
+    "ChabautyKim.lem_3_1_normal_word_count",
+    "ChabautyKim.sec3_trace_of_pbw",
+    "ChabautyKim.lem_3_1_growth",
+    "ChabautyKim.trace_isLittleO",
+    "ChabautyKim.sec5_2_binomial_bound",
+    "ChabautyKim.prop_6_1_one_operator",
+    "ChabautyKim.prop_6_1",
+    "ChabautyKim.eq_13",
+    "ChabautyKim.thm_A",
+    "ChabautyKim.lem_6_2_kernel",
+    "ChabautyKim.lem_6_2_weight_count",
+    "ChabautyKim.lem_6_2_sum",
+    "ChabautyKim.lem_7_1_root_gap",
+    "ChabautyKim.lem_7_1_lower_bound",
+    "ChabautyKim.eq_14",
+    "ChabautyKim.sec7_2_selection",
+    "ChabautyKim.sec7_2_fixed_selection",
+    "ChabautyKim.thm_B_upstairs_degree",
+    "ChabautyKim.sec8_1_graph",
+    "ChabautyKim.eq_19",
+    "ChabautyKim.prop_8_1",
+    "ChabautyKim.sec8_3_supported",
+    "ChabautyKim.lem_10_1_affine_fibre",
+    "ChabautyKim.sec10_contradiction",
+    "ChabautyKim.thm_B_finiteness",
+    "ChabautyKim.thm_B",
+    "ChabautyKim.cor_finite",
+    "ChabautyKim.nv_trace_formula",
+    "ChabautyKim.nv_trace_formula_conjugation"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "enable_nanoda": true
+}

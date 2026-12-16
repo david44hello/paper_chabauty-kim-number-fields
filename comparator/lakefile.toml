@@ -1,0 +1,21 @@
+# ChabautyKim comparator lakefile.
+# Copyright (C) Dave Goel 2026--now. Licensed under the Apache License 2.0; see LICENSE.
+name = "chabauty_kim"
+version = "0.1.0"
+defaultTargets = ["ChabautyKim"]
+
+[leanOptions]
+pp.unicode.fun = true
+autoImplicit = false
+relaxedAutoImplicit = false
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4.git"
+rev = "v4.35.0"
+
+[[lean_lib]]
+name = "ChabautyKim"
+
+[[lean_lib]]
+name = "Challenge"

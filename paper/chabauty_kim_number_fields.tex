@@ -1,0 +1,821 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,booktabs,graphicx,array,etoolbox}
+\usepackage[margin=1in]{geometry}
+\usepackage{microtype}
+\usepackage[colorlinks=true,urlcolor=blue,linkcolor=black,citecolor=black,hypertexnames=false]{hyperref}
+
+\hypersetup{
+  pdftitle={Kim's (2005) Nonabelian Chabauty Method Proves Mordell's Conjecture Over Every Number Field},
+  pdfauthor={Dave Goel}
+}
+
+\newtheorem*{theoremA}{Theorem A}
+\newtheorem*{theoremB}{Theorem B}
+\newtheorem*{corollaryMain}{Corollary}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\newtheorem{openquestion}[theorem]{Open Question}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\DeclareMathOperator{\Res}{Res}
+\DeclareMathOperator{\Pic}{Pic}
+\DeclareMathOperator{\Gal}{Gal}
+\DeclareMathOperator{\Spec}{Spec}
+\DeclareMathOperator{\Spf}{Spf}
+\DeclareMathOperator{\Frac}{Frac}
+\DeclareMathOperator{\Lie}{Lie}
+\DeclareMathOperator{\gr}{gr}
+\DeclareMathOperator{\ad}{ad}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\im}{im}
+\DeclareMathOperator{\codim}{codim}
+\DeclareMathOperator{\Alb}{Alb}
+\DeclareMathOperator{\id}{id}
+\DeclareMathOperator{\GSp}{GSp}
+\DeclareMathOperator{\Sp}{Sp}
+\DeclareMathOperator{\USp}{USp}
+
+\title[Kim's Chabauty Method Over Every Number Field]{Kim's (2005) Nonabelian Chabauty Method Proves Mordell's Conjecture Over Every Number Field}
+\author{Dave Goel}
+\subjclass[2020]{Primary 11G30; Secondary 14G05, 11F80, 11R23}
+\keywords{Chabauty--Kim method, rational points, Mordell conjecture, number fields, noncommutative Iwasawa theory}
+
+\makeatletter
+\apptocmd{\@setauthors}{%
+  \begin{center}
+    \vspace{0.35\baselineskip}
+    \footnotesize\normalfont First version: December 16, 2026. This version: December 16, 2026.
+  \end{center}
+  \vspace{-0.2\baselineskip}%
+}{}{}
+\makeatother
+
+\begin{document}
+
+\begin{abstract}
+Let $X$ be a smooth projective geometrically connected curve of genus at least two over a number field $K$ with a rational base point, and let $p$ be an odd prime of good reduction. We prove Kim's dimension inequality for the full lower central series at every sufficiently large depth. Over number fields, this inequality alone gives only non-density on a restriction of scalars. By separating factor maps of arbitrary subvarieties and descending the automorphism-invariant graded Lie algebra to the field of moduli $K_0$, we prove that at every sufficiently large depth the simultaneous Chabauty--Kim locus has finite projection to places above $p$ whose local degrees sum to at least half of $[K:\mathbb{Q}]$, and is finite when $K_0$ has one place above $p$. Without any Jacobian hypothesis, we obtain a nonabelian Chabauty proof of Faltings's theorem over every number field. To the extent permitted by Lean~4 (Mathlib), these results are formalized in Lean~4.\footnotemark[1]
+\end{abstract}
+
+\maketitle
+\footnotetext[1]{Lean's library does not yet contain \'etale fundamental groups of curves, the duality theorems of Galois cohomology over number fields, or $p$-adic Hodge theory, so the arithmetic and geometric inputs of the proofs enter as explicit hypotheses; given them, the deductions proving Theorems~A and~B and the Corollary are verified in Lean~4, together with selected counting and linear-algebra steps in Sections~3, 5--8 and~10. Checked with \texttt{lake comparator} using \texttt{nanoda}~0.4.32. Lean source, with every input and its source: \url{https://github.com/david44hello/paper_chabauty-kim-number-fields}}
+\setcounter{footnote}{1}
+
+\section{Introduction}
+
+Let $X$ be a smooth projective geometrically connected curve of genus $g \ge 2$ over a number field $K$. By Faltings's theorem~\cite{Fal83}, which settled the Mordell conjecture, the set $X(K)$ of rational points is finite. Classical $p$-adic methods via the Jacobian, due to Chabauty~\cite{Cha41} and Coleman~\cite{Col85}, apply only when the Mordell--Weil rank of the Jacobian is strictly less than~$g$. In~\cite{Kim05,Kim09}, Kim introduced a nonabelian generalization that replaces the Jacobian by finite-depth quotients $U_n$ of the $\mathbb{Q}_p$-pro-unipotent \'etale fundamental group $U$ of $X_{\bar K}$, where one obtains a nested chain of $p$-adic analytic Chabauty--Kim loci
+\[
+  X(K) \subseteq \cdots \subseteq X(K \otimes \mathbb{Q}_p)_{T,n} \subseteq \cdots \subseteq X(K \otimes \mathbb{Q}_p)_{T,1} \subseteq \prod_{v \mid p} X(K_v).
+\]
+Over $\mathbb{Q}$, a strict inequality between the global and local Selmer dimensions at some depth~$n$ immediately forces $X(\mathbb{Q}_p)_{T,n}$ to be finite, since $X_{\mathbb{Q}_p}$ has dimension one. Kim~\cite[Conjecture~1, p.~96]{Kim09} conjectured that this dimension inequality holds for every hyperbolic curve over $\mathbb{Q}$. Over $\mathbb{Q}$, Coates and Kim~\cite{CK10} proved the corresponding bound for a canonical quotient of $U$ when the Jacobian is isogenous to a product of CM abelian varieties (at primes split in the CM fields), which already gives finiteness. Recent work of Zehavi~\cite{Zeh26} (alongside Yap's averaged approach discussed in~\cite[\S1.1]{Zeh26}) proves the inequality at all large depths over $\mathbb{Q}$.
+
+Over a general number field $K$ of degree $d = [K:\mathbb{Q}] > 1$, a new geometric obstacle intervenes. As Dogra~\cite{Dog24} explained, the global-to-local dimension inequality on the $d$-dimensional restriction of scalars $\prod_{v \mid p}\Res_{K_v/\mathbb{Q}_p} X_{K_v}$ forces only $p$-adic analytic non-density, since a proper algebraic relation among local periods can still leave an analytic subset of positive dimension in the product of curves. Proving finiteness over arbitrary number fields therefore requires both an unconditional dimension inequality over $K$ and a geometric mechanism that rules out positive-dimensional loci. In this paper, we supply both. In Theorem~A, we establish Kim's dimension inequality over $K$, and in Theorem~B we rule out positive-dimensional loci after projection to the places above a set $P_0$ of places of the field of moduli $K_0$ that carries at least half of the degree $d_0 = [K_0:\mathbb{Q}]$, which already yields Faltings's theorem.
+
+\begin{figure}[t!]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig1_places.pdf}
+  \caption{Places above $p$ at which the simultaneous Chabauty--Kim locus of an arbitrary curve $X$ of genus $g \ge 2$ has finite projection, where $K_0 \subset K$ is the field of moduli and $d_0 = [K_0:\mathbb{Q}]$. Each bar partitions the places $w \mid p$ of $K_0$ by their normalized local degrees $[K_{0,w}:\mathbb{Q}_p]/d_0$. (a)~Previously known. Unconditionally, for every curve of genus at least two, finiteness was known only over $\mathbb{Q}$~\cite{Zeh26}; at completely split primes, full finiteness was known under Jannsen's or the Bloch--Kato conjecture~\cite{Dog24}. (b)~This paper (Theorem~B): some set $P_0$ of total share at least $1/2$ (dashed line) always carries finite projection, and all places above $p$ do whenever $K_0$ has a single place above $p$ (in particular when $K_0 = \mathbb{Q}$ or $p$ is inert in $K_0$). When $d_0 = 3$ and $p = w_1 w_2$ with local degrees $1$ and $2$, every admissible $P_0$ contains $w_2$.}
+  \label{fig:places}
+\end{figure}
+
+Throughout, we fix $b \in X(K)$ and an odd rational prime $p$ at which $X$ has good reduction at every $v \mid p$. Let $T$ be any fixed finite set of places of $K$ that contains the archimedean places, all places over $p$, and all places of bad reduction. Using continuous cohomology throughout, we write $G_{K,T}$ for the Galois group of the maximal extension of $K$ unramified outside $T$, and $G_v$ for the absolute Galois group of $K_v$. Let $U$ be the geometric $\mathbb{Q}_p$-pro-unipotent \'etale fundamental group of $X$ at $b$, with lower central series $U^1 = U$ and $U^{i+1} = [U, U^i]$ (closed commutators). For each $n \ge 1$, we set
+\[
+  U_n = U/U^{n+1}, \qquad V_n = U^n/U^{n+1}, \qquad b_n = \dim V_n, \qquad B(N) = \sum_{n=1}^N b_n,
+\]
+and we identify vector groups with their Lie algebras. On these spaces, we consider the localization morphism of $\mathbb{Q}_p$-schemes
+\begin{equation}\label{eq:loc}
+  \ell_n \colon S_n \longrightarrow L_n = \prod_{v \mid p} H^1_f(G_v, U_n), \qquad
+  S_n = H^1(G_{K,T}, U_n) \times_{\prod_{v \mid p} H^1(G_v, U_n)} L_n,
+\end{equation}%
+\begin{table}[t!]
+  \centering
+  \caption{Earlier Chabauty--Kim results for curves of genus $g \ge 2$ alongside Theorems~A and~B.}
+  \label{tab:comparison}
+  \footnotesize
+  \setlength{\tabcolsep}{4pt}
+  \renewcommand{\arraystretch}{1.22}
+  \begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.2cm}>{\raggedright\arraybackslash}p{1.2cm}>{\raggedright\arraybackslash}p{2.55cm}>{\raggedright\arraybackslash}p{2.05cm}>{\raggedright\arraybackslash}p{4.25cm}>{\raggedright\arraybackslash}p{2.25cm}@{}}
+    \toprule
+    \textbf{Work} & \textbf{Field} & \textbf{Curves} & \textbf{Primes $p$} & \textbf{Result} & \textbf{Status} \\
+    \midrule
+    Kim~\cite{Kim09} & $\mathbb{Q}$ & Genus $g \ge 2$ (hyperbolic) & Good reduction & Proved: inequality $\Rightarrow$ finiteness; conjectured: inequality at some depth & Conjecture (Conj.~1, p.~96) \\
+    Coates--Kim~\cite{CK10} & $\mathbb{Q}$ & CM Jacobian (product) & Split in CM fields & Quotient dimension bound and finiteness & Unconditional \\
+    Ellenberg--Hast~\cite{EH22} & $\mathbb{Q}$ & Solvable covers of $\mathbb{P}^1$ (incl.\ hyperelliptic) & Odd good $p$, split completely in the field of the cover & Chabauty--Kim finiteness & Unconditional \\
+    Dogra~\cite{Dog24} & Any $K$ & Genus $g \ge 2$ & Split completely in $K$ & Full simultaneous finiteness (Thm.~1.1(2)) & Conditional (Bloch--Kato or Jannsen) \\
+    Dogra~\cite{Dog24} & Any $K$ & Simple CM Jacobian; hyperelliptic via~\cite{EH22} & Split in some finite $L/K$ & CM: finiteness at one $v \mid p$ (Thm.~1.1(4)); hyperelliptic: $X(K)$ finite (Rem.~1.2) & Unconditional \\
+    Zehavi~\cite{Zeh26} & $\mathbb{Q}$ & Genus $g \ge 2$ & Every odd good $p$ & Dimension inequality at all large depths; finiteness & Unconditional \\
+    \textbf{This paper} & Any $K$ & All genus $g \ge 2$ & Every odd good $p$ & Thm.~A: inequality at all large depths. Thm.~B: finite projection above $P_0$ ($\ge [K:K_0]\lceil d_0/2\rceil$); full if one $w \mid p$ in $K_0$. Cor.: $X(K)$ finite & Unconditional \\
+    \bottomrule
+  \end{tabular}
+\end{table}%
+where $f$ denotes the crystalline condition and we impose no further local conditions away from $p$. For the product of local path maps into $L_n(\mathbb{Q}_p)$, we write $j_n$. The simultaneous Chabauty--Kim locus is
+\begin{equation}\label{eq:locus}
+  X(K \otimes \mathbb{Q}_p)_{T,n} = \Bigl\{ x \in \prod_{v \mid p} X(K_v) : j_n(x) \in \ell_n(S_n(\mathbb{Q}_p)) \Bigr\}.
+\end{equation}
+It contains the diagonal image of $X(K)$ and includes the locus with prescribed local Kummer conditions away from $p$ as in~\cite[\S3.1]{Dog24}. All finiteness assertions below hold even when we replace $\ell_n(S_n(\mathbb{Q}_p))$ by $\ell_n(S_n(\overline{\mathbb{Q}}_p))$ in~\eqref{eq:locus}, allowing global classes defined over $\overline{\mathbb{Q}}_p$; in~\eqref{eq:locus}, we take no Zariski closure of the localization image.
+
+\begin{theoremA}
+As $N$ tends to infinity, we have
+\begin{equation}\label{eq:thmA}
+  \dim S_N \le (d/2 + o(1)) B(N), \qquad \dim L_N = (d + o(1)) B(N).
+\end{equation}
+In particular, the number-field version of Kim's dimension inequality holds at every sufficiently large depth.
+\end{theoremA}
+
+Let $K_0 \subset K$ be the field of moduli of the unpointed geometric curve $X_{\bar K}$, namely the fixed field of the stabilizer of its geometric isomorphism class under $\Gal(\bar K/\mathbb{Q})$, and put $d_0 = [K_0 : \mathbb{Q}]$.
+
+\begin{theoremB}
+There exists a set $P_0$ of places of $K_0$ above $p$, depending only on $(X, K, p, T)$ and independent of~$n$, satisfying
+\[
+  \sum_{w \in P_0} [K_{0,w} : \mathbb{Q}_p] \ge \lceil d_0/2 \rceil
+\]
+such that, for every sufficiently large depth~$n$, the simultaneous locus $X(K \otimes \mathbb{Q}_p)_{T,n}$ has finite projection to $\prod_{v \mid P_0} X(K_v)$, the product over all places $v$ of $K$ above $P_0$. In particular, the sum of the degrees $[K_v : \mathbb{Q}_p]$ over those places is at least $[K : K_0]\lceil d_0/2 \rceil$.
+\end{theoremB}
+
+Theorem~B requires no splitting hypothesis on the odd prime $p$ of good reduction, and Figure~\ref{fig:places} shows the prime-splitting cases that we cover. If $p$ splits completely in $K$, the degree sum counts individual places above $p$ and we deduce finite projection at half or more of them. If $K_0$ has only one place above $p$ (which holds when $K_0 = \mathbb{Q}$ and for all twists of curves over $\mathbb{Q}$), the entire simultaneous locus $X(K \otimes \mathbb{Q}_p)_{T,n}$ is finite. The set $P_0$ that we construct in \S\ref{sec:choosing-places} arises along an infinite subsequence of even depths. Once finiteness holds at one large depth $n$ that we pick from that subsequence, truncation of the localization tower carries finiteness forward to every larger depth.
+
+\begin{corollaryMain}
+For every smooth projective geometrically connected curve $X$ of genus $g \ge 2$ over a number field $K$, the set $X(K)$ is finite.
+\end{corollaryMain}
+
+\begin{proof}
+Suppose that $X(K)$ is nonempty. Then we pick a base point $b \in X(K)$ and an odd rational prime $p$ at which $X$ has good reduction. The set $P_0$ that Theorem~B produces is nonempty since $\sum_{w \in P_0} [K_{0,w}:\mathbb{Q}_p] \ge \lceil d_0/2 \rceil \ge 1$, and we may choose a place $v$ of $K$ that lies above $P_0$. For large $n$ the projection of $X(K \otimes \mathbb{Q}_p)_{T,n}$ to $X(K_v)$ is finite by Theorem~B. Since $X(K)$ embeds diagonally into $X(K \otimes \mathbb{Q}_p)_{T,n}$ and its composite with the projection to $X(K_v)$ is the inclusion $X(K) \subset X(K_v)$, it is finite as well.
+\end{proof}
+
+Our argument gives neither an effective depth $n$ nor equality of~\eqref{eq:locus} with $X(K)$, and the locus~\eqref{eq:locus} that we use involves all places above $p$ even when we project onto a single place. In Table~\ref{tab:comparison} we set Theorems~A and~B beside earlier Chabauty--Kim results.
+
+\subsection{Background and overview of the proof}\label{sec:background}
+
+Faltings's original proof~\cite{Fal83} relied on abelian varieties and heights; more recently, Lawrence and Venkatesh~\cite{LV20} gave an unconditional $p$-adic proof of Mordell's conjecture over arbitrary number fields using $p$-adic period mappings of Kodaira--Parshin families. Kim's nonabelian Chabauty program~\cite{Kim05,Kim09} provides a distinct $p$-adic framework aimed directly at cutting out rational points inside $\prod_{v \mid p} X(K_v)$ via Selmer schemes. Dogra~\cite[Theorem~1.1(2),(4)]{Dog24} established full simultaneous finiteness over number fields at completely split primes under Jannsen's or the Bloch--Kato conjecture, and proved unconditional projected finiteness in the geometrically simple CM case under an auxiliary splitting condition. Combined with a covering argument of Ellenberg and Hast~\cite{EH22}, Dogra's CM case already yields finiteness of $X(K)$ for every hyperelliptic curve over every number field~\cite[Remark~1.2]{Dog24}. By contrast, we prove Theorem~B unconditionally for every curve of genus $g \ge 2$ over every number field, with no splitting assumption on $p$.
+
+The proof consists of two parts. First (Sections~3--6) we prove an arithmetic power saving for second Galois cohomology:
+\[
+  h^2(G_{K,T}, V_n) + h^2(G_{K,T}, V_n^*(1)) \ll b_n n^{-1/2}(1 + \log n)^{D - 1},
+\]
+where $D = g(2g + 1) = \dim \Sp_{2g}$. In this arithmetic part we build on recent work over $\mathbb{Q}$. Zehavi~\cite[Theorem~1.1, Corollary~1.5]{Zeh26} proves an individual highest-weight bound and Kim's dimension inequality at all large depths over $\mathbb{Q}$, and we also draw directly on Jit Wu Yap's proposed averaged proof over $\mathbb{Q}$ that is discussed in~\cite[\S1.1, Concurrent work]{Zeh26} (Yap's proposed argument assumes $p \ge 5$, whereas like~\cite{Zeh26} we allow every odd prime $p$ of good reduction including $p = 3$). Here we make no priority claim for the rational case and we supply complete proofs of all estimates that we use. Three ingredients yield the exponent $-1/2$:
+\begin{enumerate}
+  \item In Lemma~\ref{lem:char} (Section~3) we use Gaussian concentration near $\pm I$ on $\USp(2g)$ as we bound the multiplicity of each irreducible $\Sp_{2g}$-representation $E_\lambda$ in $V_n$ by $m_{n,\lambda}/b_n \ll_g n^{-D/2} e_\lambda$, while weights beyond $B = \sqrt{n}\log n$ give a super-polynomially small tail.
+  \item In Section~4 we use Ore torsion for the Iwasawa module $M = H^2(G_{F,T}, \Lambda(1))$ and we bound $h^2$ by the kernel dimensions of finitely many fixed operators $\delta_i \in \Lambda$.
+  \item In Proposition~\ref{prop:spec} (Section~5) we specialize the scalar weight inside the completed enveloping algebra $\mathcal{A}$ of $\mathfrak{sp}_{2g}(\mathbb{Z}_p)$, normalize on the compact disc $p\mathbb{Z}_p$, and only then pass to the integral image order $\mathcal{R}_B$ on the window $\lambda_1 \le B$. Counting PBW degrees modulo $p$ lets us derive the window bound $\sum_{\lambda_1 \le B} e_\lambda \dim\ker(\delta_i \mid E_\lambda \otimes \chi^j) \ll (1 + B)^{D-1}$.
+\end{enumerate}
+By multiplying $n^{-D/2}$ from Lemma~\ref{lem:char} with $(1 + B)^{D-1}$ at $B = \sqrt{n}\log n$, we derive the saving $n^{-1/2}(1 + \log n)^{D-1}$ of Proposition~\ref{prop:h2}. Since we specialize before we form the image order, the same argument handles both scalar weights $n - 2$ and $-n$ uniformly and lets us bound $V_n$ and its Tate dual $V_n^*(1)$ at once. From $V_n$ we deduce Theorem~A via the global Euler characteristic. From the dual bound for $V_n^*(1)$ we apply Poitou--Tate duality and control the lower-level localization kernels $\kappa_m$ in Lemma~\ref{lem:kappa} so that $\sum_{m < n} \kappa_m = o(b_n)$.
+
+In the second part (Sections~7--10) we overcome Dogra's restriction-of-scalars obstruction as we compare two dimension bounds on the path bundle $P_n$ of a hypothetical positive-dimensional locus. Suppose that $j_n^{-1}(\mathcal{B}_n)$ has infinite projection at some place above $P_0$. In \S\ref{sec:germ} we extract an immersive Zariski-dense formal germ of dimension $r > 0$ inside a smooth locally closed subvariety $Z \subset Y = \prod_{v\mid p}\Res_{K_v/\mathbb{Q}_p} X_{K_v}$, and we compare two bounds on the Zariski closure $V \subset P_n$ of its horizontal lift:
+\begin{itemize}
+  \item in Lemma~\ref{lem:horiz} we prove the lower bound $\dim V \ge \dim G_n(Z) + r$;
+  \item in Lemma~\ref{lem:fibres} we prove the upper bound $\dim V \le \dim Z + \dim G_n(Z) - c_n(Z) + \sum_{m < n} \kappa_m$, where $c_n(Z)$ is the codimension obstruction of $Z$'s depth-$n$ brackets modulo the localized global image $I_n$.
+\end{itemize}
+These two inequalities yield the key bound that we use in Section~10:
+\begin{equation}\label{eq:master-preview}\tag{$\ast$}
+  c_n(Z) \le \dim Z - r + \sum_{m < n} \kappa_m.
+\end{equation}
+Here $\dim Z \le d$ and $\sum_{m < n} \kappa_m = o(b_n)$ by Lemma~\ref{lem:kappa}. A uniform linear lower bound $c_n(Z) \ge c\, b_n$ (Proposition~\ref{prop:brackets}) therefore suffices to rule out $Z$. The real geometric obstacle appears when $Z_{\bar k}$ locks two conjugate factor curves $X_i$ and $X_j$ by a geometric isomorphism $\phi_j \colon X_i \xrightarrow{\sim} X_j$. In that case the brackets on $Z$ are forced onto the diagonal of $X_i \times X_j$ and cannot be pulled apart.
+
+To turn that rigidity to our advantage, we descend the $\Delta$-invariant graded Lie algebra $W_n = e V_n$ to the field of moduli $K_0$ (Section~7). Averaging over $\Delta$ keeps a positive fraction of every large even grade and identifies all isomorphic conjugates with one another, and corestriction $N_n$ sums all diagonal copies with the \emph{same} sign $+|J| \ne 0$. Using the Euler-characteristic bound on $K_0$ we pick a set $P_0$ of places that carries at least half the degree $d_0$ and on which the global image $I_n^0$ has codimension at least $\epsilon w_n$. For each non-isomorphic competing factor $j \notin J$ we split the $n - 1$ adjoint operator slots into consecutive blocks (one per competitor) and we isolate brackets that are supported solely on the class $J$ up to $o(b_n)$ exceptions (\S\ref{sec:blocks}, Figure~\ref{fig:blocks}). This forces $c_n(Z) \ge c\, b_n$ and contradicts~\eqref{eq:master-preview}.
+
+\subsection{Organization of the paper}\label{sec:org}
+
+In Section~2 we set up~\eqref{eq:labute}, crystalline paths (\S\ref{sec:crys-paths}), and Lemma~\ref{lem:hodge} (whose proof we place in Appendix~\ref{app:crys}). In Sections~3--6 we carry out the first part, where we prove Lemma~\ref{lem:char}, the Iwasawa operator bound~\eqref{eq:h2-op}, Proposition~\ref{prop:spec} (\S\ref{sec:window}), Proposition~\ref{prop:h2}, Theorem~A, and Lemma~\ref{lem:kappa} while we defer the technical proofs to Appendix~\ref{app:arith}. In Sections~7--10 we carry out the second part, where we establish descent to $K_0$ (Lemma~\ref{lem:descent}), place selection (\S\ref{sec:choosing-places}), Proposition~\ref{prop:brackets} (with Albanese details in Appendix~\ref{app:albanese}), Lemma~\ref{lem:horiz} and \S\ref{sec:germ} (which we prove in Appendix~\ref{app:horiz}), and Lemma~\ref{lem:fibres} that finishes Theorem~B. In Section~11 we state the open questions that remain.
+
+\section{The local and global spaces}\label{sec:spaces}
+
+In this section we assemble the local and global cohomological inputs that both parts of the proof use. The graded surface-group presentation~\eqref{eq:labute} enters the symplectic character bounds that we prove in Section~3, and the crystalline paths and algebraic local Hodge paths of Lemma~\ref{lem:hodge} are what let us express the local logarithm $j_m$ algebraically on path bundles in Section~10.
+
+Throughout we set $k = \mathbb{Q}_p$ and $H = V_1 = H^1_{\mathrm{\acute et}}(X_{\bar K}, k)^*$, and we let $\nu$ be the cyclotomic character. For the dual of a filtered vector space we use the convention $F^i(V^*) = (F^{1-i}V)^\perp$. Under this convention $D_{\mathrm{dR},v}(H) = H^1_{\mathrm{dR}}(X_{K_v})^*$ has graded pieces $F^0/F^1$ and $F^{-1}/F^0$ that are each of dimension $g$. Using the polarization we equip $H$ with a perfect alternating pairing into $k(1)$. If we write $\theta = \sum_{j=1}^g [e_j, f_j]$ for the relation that corresponds to a symplectic basis, we have a natural $G_K$-equivariant graded presentation
+\begin{equation}\label{eq:labute}
+  \bigoplus_{n \ge 1} V_n = \mathbb{L}(H)/(\theta),
+\end{equation}
+where $\mathbb{L}(H)$ is the free Lie algebra on $H$ and $\langle\theta\rangle$ transforms by~$\nu$. Over $\mathbb{C}$ this is the Labute presentation~\cite[Proposition~9.2]{Hai11}. By comparison with the topological surface we transfer~\eqref{eq:labute} to an algebraic closure in characteristic zero. The bracket homomorphism $\mathbb{L}(H) \to \bigoplus_{n\ge 1} V_n$ is canonical and its kernel is generated by the canonical $G_K$-stable line $\langle\theta\rangle \subset \Lambda^2 H$ that is dual to the symplectic intersection pairing $H \times H \to k(1)$. Hence~\eqref{eq:labute} is $G_K$-equivariant. By comparison the same presentation holds for de Rham homology. Base-point changes act canonically after we pass to the associated graded, since inner automorphisms are trivial on the graded algebra.
+
+\subsection{Crystalline paths}\label{sec:crys-paths}
+
+At good places away from $p$, smooth proper specialization identifies the geometric pro-$p$ fundamental groups and path torsors between extending points with those on the special fibre, where inertia acts trivially. From this we derive the unramified assertions in~\eqref{eq:loc}--\eqref{eq:locus} as in~\cite[\S3.1]{Dog24}. Every compact subgroup of a unipotent group over $k$ is pro-$p$, and therefore we may pass to unipotent completion without loss.
+
+Fix a place $v \mid p$, write $L = K_v$, and let $\mathcal{X}/\mathcal{O}_L$ be the smooth proper model of $X_L$. For every genus $g \ge 2$ and arbitrarily ramified $L$, in Appendix~\ref{app:crys} we prove that the coordinate ring $\mathcal{O}(U_n(X_L, x))$ is ind-crystalline at every $x \in X(L) = \mathcal{X}(\mathcal{O}_L)$. There we also show that every finite-depth Lie algebra $\Lie U_n(X_L, x)$ is crystalline and that the coordinate ring of every finite-depth path torsor between two points of $X(L)$ is ind-crystalline. If $g \ge 3$ we apply~\cite[Theorems~1.6 and~1.9]{AIK15} directly. If $g = 2$ we pull back multiplication by $2$ on the relative Jacobian (which is finite \'etale of degree $16$ since $p$ is odd) and build a smooth proper cover of genus $17 \ge 3$ into whose ind-crystalline coordinate ring we embed $\mathcal{O}(U_n(X_L, x))$. Every local Kummer class at $v \mid p$ is therefore crystalline, and between any two points of $X(L)$ there is a unique Frobenius-fixed crystalline path.
+
+\subsection{Cohomology and the period map}\label{sec:cohom-period}
+
+Both globally (where we use a good Frobenius away from $T$) and locally above $p$ (where the residue-degree power of Frobenius on $D_{\mathrm{cris}}(V_i)$ has weight $-i$ by~\eqref{eq:labute} and the Weil theorem), $V_i$ has no nonzero fixed vectors and every $H^1$ of a grade is finite dimensional. By~\cite[Theorem~2.2.1, Proposition~2.2.3]{Bet23a} the global and local cohomology schemes at each depth are affine of finite type. As we lift through a central extension, the obstruction lies in $H^2$, and over the locus where that obstruction is zero the fibres are torsors under the corresponding $H^1$ of the grade. If we filter the twisted stabilizer, its graded action is unchanged and we deduce that the action is free. Using the functor of points in~\cite[\S2.2]{Bet23a} we keep all of these properties after we extend the coefficient field.
+
+By~\cite[Propositions~3.1.3 and~3.1.10]{Bet23a} the local finite schemes $H^1_f(G_v, U_m)$ are closed and are identified with $\Res_{L/k}\bigl(F^0 \backslash D_{\mathrm{dR}}(U_m)\bigr)$, where throughout we use left cosets to match~\cite[\S3.1.2]{Bet23a}. Under this convention we send a crystalline path $\gamma$ and a Hodge path $h$ via the Bloch--Kato logarithm to the left coset $F^0 \cdot h^{-1}\gamma$, where if we multiply $\gamma$ on the right by a central element $c \in D_{\mathrm{dR}}(V_m)$ we shift the coset by the class of $c$ in $D_{\mathrm{dR}}(V_m)/F^0$. In a central extension this map commutes with the action of the finite cohomology of the kernel, and the fibre of $L_m \to L_{m-1}$ is a torsor under
+\begin{equation}\label{eq:Dm}
+  D_m = \bigoplus_{v \mid p} D_{\mathrm{dR},v}(V_m)/F^0 = \bigoplus_{v \mid p} H^1_f(G_v, V_m),
+\end{equation}
+where we understand restriction of scalars on vector spaces. By strictness of de Rham comparison we obtain surjectivity on the filtered subgroups through their Lie algebras, and for the second equality in~\eqref{eq:Dm} we apply~\cite[Corollary~3.8.4]{BK90} since there are no Frobenius fixed vectors. Hence if two global classes that are crystalline at $p$ lift the same class at depth $m - 1$, their difference under the central action is locally crystalline: at each place we have some crystalline class that carries one lift to the other, and freeness in unrestricted cohomology makes it unique.
+
+To express $j_m$ as an algebraic map on path bundles in Section~10, we invoke the filtered path comparison of~\cite[Theorem~1.4, \S5]{Bet23b} for $X_L$, which respects composition, inversion, and the pointed universal objects. In degree one it agrees with the standard comparison on first cohomology by~\cite[Propositions~5.6 and~5.13]{Bet23b}. On that grade it therefore commutes with isomorphisms after finite extension and with base-field changes, while brackets determine all higher graded maps that we need.
+
+\begin{lemma}[Algebraic local Hodge paths; cf.~{\cite[\S3.5, p.~24 before (10)]{Dog24}}]\label{lem:hodge}
+Around every point of $X_L$ there exists a Zariski open neighborhood on which the de Rham path torsor from $b$ at depth $m$ admits an algebraic Hodge path $h$, that is, an algebraic section lying in $F^0$ at every fibre.
+\end{lemma}
+
+In Appendix~\ref{app:crys} we prove Lemma~\ref{lem:hodge}. On a small closed coordinate disc around a point $a \in X(L)$, horizontal continuation of the fixed crystalline path from $b$ to $a$ coincides with the crystalline path from $b$ to the variable point by~\cite[Theorem~6.1, Remark~6.3, \S7]{Bet23b} (see Appendix~\ref{app:crys}). Thus if we let $\gamma$ be that horizontal continuation and pick a local algebraic Hodge path $h$, we express the local logarithm $j_m$ as the left coset $F^0 \cdot h^{-1}\gamma$~\cite[\S3.1.2]{Bet23a}. The formula extends directly to products and to restrictions of scalars, and we require no reduction property of the restriction of scalars itself.
+
+\section{Characters of a surface group}\label{sec:char}
+
+In this section we prove the first arithmetic ingredient as we bound the $\Sp_{2g}$-isotypic multiplicities in $V_n$. These estimates supply the factor $n^{-D/2}$ that we pair with the weight-window count of Proposition~\ref{prop:spec} in Section~6.
+
+For the ambient group we set $S = \Sp_{2g}$, $D = g(2g + 1)$, and $R = g + \sqrt{g^2 - 1}$, and we work in characteristic zero with the split group as we pass between coefficient fields via~\eqref{eq:labute}. For a dominant weight $\lambda_1 \ge \cdots \ge \lambda_g \ge 0$ in standard coordinates we write $E_\lambda$ for the irreducible representation of $S$, $e_\lambda = \dim E_\lambda$, and $m_{n,\lambda}$ for the multiplicity of $E_\lambda$ in $V_n$. Throughout we take this decomposition for the ambient symplectic group and we make no semisimplicity assertion for any Galois subgroup.
+
+\begin{lemma}\label{lem:char}
+We have $b_n \sim R^n/n$. Moreover, for all $n \ge 2$ and some constant $c_g > 0$,
+\begin{equation}\label{eq:char-bounds}
+  \frac{m_{n,\lambda}}{b_n} \ll_g n^{-D/2} e_\lambda, \qquad
+  \frac{1}{b_n} \sum_{\lambda_1 > \sqrt{n}\log n} m_{n,\lambda} e_\lambda \ll_g \exp(-c_g (\log n)^2).
+\end{equation}
+Both bounds hold as well for the dual representation $V_n^*$ restricted to $S$.
+\end{lemma}
+
+\begin{proof}
+Let $A$ be the enveloping algebra of~\eqref{eq:labute}, which is the tensor algebra on $H$ modulo the ideal that is generated by $\theta$. If we order the symplectic basis with $e_1$ largest and rewrite every occurrence of $e_1 f_1$ by the remaining terms of $\theta$, we strictly lower lexicographic order at fixed word length. Since $e_1 f_1$ cannot overlap itself, any two reductions are disjoint and yield the same result in either order, whence normal words form a basis of $A$. Counting one-letter extensions for $a_j = \dim A_j$ gives $a_0 = 1$, $a_1 = 2g$, and
+\[
+  a_j = 2g a_{j-1} - a_{j-2} \qquad (j \ge 2),
+\]
+from which we have $a_j \ll_g R^j$.
+
+For any symplectic similitude $s$ we set $x = \tr(s \mid H)$, let $u$ be its multiplier, and let $\alpha$ and $\beta$ be the roots of $t^2 - xt + u$. For every $j \ge 2$ we have an equivariant exact sequence
+\[
+  0 \longrightarrow A_{j-2} \otimes \langle\theta\rangle \longrightarrow A_{j-1} \otimes H \longrightarrow A_j \longrightarrow 0,
+\]
+where the first map multiplies on the right by the first letter of each summand of $\theta$ and keeps the second letter separate (projecting onto $f_1$ gives right multiplication by $e_1$, which is injective on normal words, and dimensions together with the relation give exactness). The graded trace series of $A$ is therefore $(1 - xz + uz^2)^{-1}$. Once we compare with the Poincar\'e--Birkhoff--Witt product $\prod_{j \ge 1} \det(1 - z^j s \mid V_j)^{-1}$ and take logarithmic derivatives, we derive
+\begin{equation}\label{eq:trace}
+  n \tr(s \mid V_n) = \alpha^n + \beta^n - \sum_{j \mid n,\; j < n} j \tr(s^{n/j} \mid V_j).
+\end{equation}
+At $s = \id$ we have $n b_n \le R^n + R^{-n}$, whence the sum over proper divisors is $O_g(R^{n/2})$ and $b_n \sim R^n/n$. The same $O_g(R^{n/2})$ error bound holds whenever $s$ has finite order or lies in a compact subgroup.
+
+To derive~\eqref{eq:char-bounds} from~\eqref{eq:trace}, we integrate $|\tr(s \mid V_n)|$ over the compact real form $\USp(2g)$ (where the larger root modulus attains its peak $R$ only at $\pm I$ with quadratic drop in $D$ real coordinates that yields the factor $n^{-D/2}$) and we evaluate~\eqref{eq:trace} at a small positive torus element to bound the tail $\lambda_1 > \sqrt{n}\log n$. In Appendix~\ref{app:arith} we carry out both calculations.
+\end{proof}
+
+\section{Top cohomology and fixed operators}\label{sec:top-cohom}
+
+In this section, we reduce bounding $h^2(G_{K,T}, V_n)$ and $h^2(G_{K,T}, V_n^*(1))$ to counting the kernel dimensions of finitely many fixed Iwasawa-algebra operators, with no openness assumption on the Galois image in $\GSp_{2g}$. Here we record the reduction, and in Appendix~\ref{app:arith} we give the complete proofs.
+
+\subsection{Uniform groups and top degree}\label{sec:uniform}
+
+From the principally polarized Jacobian, we choose a symplectic $\mathbb{Z}_p$-lattice in $H$ that trivializes the rank-one lattice of the alternating pairing. Passing to a finite extension $F/K$ inside the tower of division points, we arrange that the Galois image $\Gamma$ on $H$ is a uniform pro-$p$ group contained in the first congruence subgroup of $\GSp_{2g}(\mathbb{Z}_p)$~\cite[\S\S2.1--2.4]{AB06}. By corestriction, restriction from $K$ to $F$ is injective on rational cohomology. Throughout this section, $T$ upstairs denotes all places of $F$ above $T$. We set
+\[
+  \Lambda = \mathbb{Z}_p[[\Gamma]], \qquad M = H^2(G_{F,T}, \Lambda(1)),
+\]
+where $G_{F,T}$ acts on $\Lambda$ by left multiplication through $\Gamma$ twisted by the cyclotomic character, and right multiplication makes $M$ a right $\Lambda$-module. The ring $\Lambda$ is complete local and both-sided noetherian; it is a domain since its reduction modulo $p$ has polynomial associated graded for the augmentation filtration and $\Lambda$ is $p$-torsion free and separated~\cite[\S\S2.5, 3.1, 3.4, 4.1]{AB06}, so it has a division ring of fractions by the Ore theorem.
+
+As we prove in Appendix~\ref{app:arith} (compare~\cite[\S1]{HK06} and~\cite[\S2]{LLS+23}), for every finitely generated compact left $\Lambda$-module $B$ we have
+\begin{equation}\label{eq:h2-tensor}
+  H^2(G_{F,T}, B(1)) \simeq M \otimes_\Lambda B,
+\end{equation}
+and the right $\Lambda$-module $M$ is finitely generated.
+
+\subsection{Torsion}\label{sec:torsion}
+
+For each $a \ge 1$, we set $h = \dim \Gamma$, $\Gamma_a = \Gamma^{p^a}$, and $q = p^a$, and we let $F_a$ be the fixed field of $\Gamma_a$, so $[F_a : F] = q^h$. Since the multiplier of $H$ is cyclotomic, the tower $\{F_a\}$ contains the cyclotomic $\mathbb{Z}_p$-extension, and the number $t_a$ of finite places of $F_a$ above $T$ satisfies $t_a = o(q^h)$. Substituting $B = \mathbb{Z}_p[\Gamma/\Gamma_a]$ into~\eqref{eq:h2-tensor} and applying Shapiro's lemma, Kummer theory, and the global Euler characteristic formula~\cite[I.5.1]{Mil06} (using odd $p$ at real places), we obtain
+\begin{equation}\label{eq:shapiro-rank}
+  h^2(G_{F_a, T}, k(1)) = t_a - 1,
+\end{equation}
+where $h^i$ denotes dimension over $k$. Comparing~\eqref{eq:shapiro-rank} with the lower bound $(q - c)^h$ on the $\mathbb{F}_p$-rank of multiplication on $\mathbb{F}_p[\Gamma/\Gamma_a]$, we deduce that $M$ is a torsion right $\Lambda$-module in the Ore sense (Appendix~\ref{app:arith}). By picking finitely many generators $u_i$ of $M$ and nonzero elements $\delta_i \in \Lambda$ with $u_i \delta_i = 0$, we present $M$ as a quotient of $\bigoplus_i \Lambda/\delta_i\Lambda$. Tensoring with a finite free $\mathbb{Z}_p$-lattice $B$ via~\eqref{eq:h2-tensor} and using that $(B \otimes k)/\delta_i(B \otimes k)$ has the same $k$-dimension as $\ker(\delta_i \mid B \otimes k)$, we deduce that for every finite free $\mathbb{Z}_p$-lattice $B$ with continuous $\Gamma$-action,
+\begin{equation}\label{eq:h2-op}
+  h^2(G_{F,T}, B(1) \otimes k) \le \sum_i \dim_k \ker(\delta_i \mid B \otimes k),
+\end{equation}
+where the finite list of operators $\delta_i$ is independent of $B$.
+
+\section{Specialization before taking the image order}\label{sec:spec}
+
+Our third arithmetic ingredient is a window kernel bound that supplies the factor $(1 + B)^{D-1}$ that we pair with Lemma~\ref{lem:char}. In this section we specialize the scalar weight inside a completed enveloping algebra $\mathcal{A}$ before we pass to the integral image order $\mathcal{R}_B$. That makes our bound uniform across every non-exceptional scalar weight $j \in \mathbb{Z}$ and lets us cover $V_n$ and $V_n^*(1)$ at once.
+
+For each integer $j$ we write $\chi^j$ for scalar weight $j$, where $\chi$ is the identity character of $1 + p\mathbb{Z}_p$. Since $p$ is odd, taking the unique square root of the multiplier inside $1 + p\mathbb{Z}_p$ identifies the first congruence subgroup of $\GSp_{2g}(\mathbb{Z}_p)$ with
+\[
+  G = (1 + p\mathbb{Z}_p) \times S_1, \qquad S_1 = \ker\bigl(S(\mathbb{Z}_p) \longrightarrow S(\mathbb{F}_p)\bigr).
+\]
+Inside $G$ we view $\Gamma$ as a closed subgroup and we work on all representations $E_\lambda \otimes \chi^j$ of $G$ regardless of parity.
+
+\begin{proposition}\label{prop:spec}
+For every nonzero $\delta \in \Lambda$, there exists a finite set $J_\delta \subset \mathbb{Z}$ such that for all integers $j \notin J_\delta$ and all real numbers $B \ge 1$,
+\begin{equation}\label{eq:spec}
+  \sum_{\lambda_1 \le B} e_\lambda \dim \ker(\delta \mid E_\lambda \otimes \chi^j) \ll_{\delta, g, p} (1 + B)^{D - 1}.
+\end{equation}
+\end{proposition}
+
+\subsection{A bounded degree after specialization}\label{sec:spec-deg}
+
+For this step we set $\mathfrak{s} = \mathfrak{sp}_{2g}(\mathbb{Z}_p)$ and let $\mathcal{A}$ be the $p$-adic completion of its integral enveloping algebra $U(\mathfrak{s})$. Using the topological generator $1 + p$ of $1 + p\mathbb{Z}_p$ with $T_0 = [1 + p] - 1$, we embed $\Lambda \hookrightarrow \mathbb{Z}_p[[S_1]][[T_0]]$. Via the integral Ardakov--Wadsley embedding $\mathbb{Z}_p[[S_1]] \hookrightarrow \mathcal{A}$~\cite[\S10.4, pp.~535--536]{AW13} we represent $\delta$ as a nonzero power series $f(t) = \sum_{l \ge 0} a_l t^l$ ($a_l \in \mathcal{A}$) on $t \in p\mathbb{Z}_p$. In Appendix~\ref{app:arith} we divide out the finitely many common zeros by Strassmann's theorem and we normalize exact $p$-adic content on the compact disc $p\mathbb{Z}_p$. That produces an integer $a \ge 0$ and a finite set $J_\delta \subset \mathbb{Z}$ such that for every $j \notin J_\delta$, the specialization of $\delta$ at $t = (1 + p)^j - 1$ acts on $E_\lambda \otimes \chi^j$ (up to a nonzero scalar that is independent of $\lambda$) by an element $w \in \mathcal{A}$ whose reduction $\bar w \in \mathcal{A}/p\mathcal{A}$ is nonzero and has ordinary PBW degree at most~$a$.
+
+\subsection{The integral image on a window}\label{sec:window}
+
+For each dominant weight with $\lambda_1 \le B$ we fix a $\mathbb{Z}_p$-lattice in $E_\lambda$ that is stable under $\mathfrak{s}$ and $S_1$. Concretely we take the tensor product of the fundamental highest-weight vectors $e_1 \wedge \cdots \wedge e_i$ in exterior powers of the standard lattice with multiplicities $\lambda_i - \lambda_{i+1}$ (where we put $\lambda_{g+1} = 0$). Since this vector generates the irreducible highest-weight submodule over $k$, we intersect that submodule with the tensor lattice that we built. Since we have $\lambda_1$ exterior factors, every weight coordinate lies in $[-\lambda_1, \lambda_1]$.
+
+Inside the product of the endomorphism rings of these lattices over all $\lambda_1 \le B$, we write $\mathcal{R}_B$ for the image of the ordinary integral enveloping algebra $U(\mathfrak{s})$. Since $\mathcal{R}_B$ is a finite free $\mathbb{Z}_p$-module, it is closed in that product and we have an induced action of $\mathcal{A}$ through $\mathcal{R}_B$. Over $k$ we have $\mathcal{R}_B \otimes_{\mathbb{Z}_p} k = \prod_{\lambda_1 \le B} \operatorname{End}_k(E_\lambda)$: the modules $E_\lambda$ are absolutely simple with distinct highest weights, where by the density theorem we recover each matrix factor and by the Chinese remainder theorem we assemble the full product from their distinct maximal two-sided annihilators.
+
+For each $l \ge 0$ we let $F_l \subset U(\mathfrak{s})$ be the subspace of PBW degree at most $l$. On the window $\lambda_1 \le B$, every toral basis element has integral eigenvalues in $[-\lfloor B \rfloor, \lfloor B \rfloor]$ and therefore satisfies the monic polynomial $\prod_{m = -\lfloor B \rfloor}^{\lfloor B \rfloor} (T - m)$ whose degree is $2\lfloor B \rfloor + 1$. Each root vector shifts some weight coordinate by at least one in a fixed direction, and hence its $(2\lfloor B \rfloor + 1)$-st power is zero on the window. By applying these monic relations to contiguous powers in ordered PBW monomials, we construct a surjection
+\[
+  F_L \twoheadrightarrow \mathcal{R}_B, \qquad L = 2 D \lfloor B \rfloor.
+\]
+Since we use only monic relations in this reduction, after we reduce modulo $p$ we still have a surjection onto $\mathcal{R}_B / p\mathcal{R}_B$, even without knowing that $\mathcal{R}_B$ is saturated in the product of matrix lattices.
+
+Now fix $j \notin J_\delta$ and let $w \in \mathcal{A}$ be the normalized specialization that we produced in \S\ref{sec:spec-deg}. On each factor $\operatorname{End}_k(E_\lambda)$ the cokernel of right multiplication by $w$ has dimension $e_\lambda \dim\ker(w \mid E_\lambda)$. The $\mathbb{Z}_p$-rank of $\mathcal{R}_B / \mathcal{R}_B w$ is therefore equal to the left-hand side of~\eqref{eq:spec}, which we bound above by $\dim_{\mathbb{F}_p}(\mathcal{R}_B / (p\mathcal{R}_B + \mathcal{R}_B w))$. In the ordinary modular enveloping algebra $U(\mathfrak{s}_{\mathbb{F}_p})$, the filtered space $F_L$ surjects onto this reduced quotient and its kernel contains $F_{L-a} \bar w$. Since $U(\mathfrak{s}_{\mathbb{F}_p})$ is a domain by PBW, we have $\dim_{\mathbb{F}_p}(F_{L-a}\bar w) = \dim_{\mathbb{F}_p} F_{L-a}$ (where we set $F_l = 0$ for $l < 0$). Since we carry out this count in the ordinary algebra before we map to $\mathcal{R}_B/p\mathcal{R}_B$, we need no faithfulness assertion in characteristic $p$. From this count we deduce that
+\[
+  \dim_{\mathbb{F}_p} F_L - \dim_{\mathbb{F}_p} F_{L-a} = \binom{L + D}{D} - \dim_{\mathbb{F}_p} F_{L-a} \ll_{a, D} (1 + L)^{D - 1},
+\]
+and we finish the proof of Proposition~\ref{prop:spec}. \hfill$\square$
+
+\section{The arithmetic estimates}\label{sec:arith}
+
+In this section we combine Lemma~\ref{lem:char}, \eqref{eq:h2-op}, and Proposition~\ref{prop:spec} at the threshold $B = \sqrt{n}\log n$. From the resulting exponent cancellation we prove Proposition~\ref{prop:h2}, Theorem~A, and the lower-level kernel bound Lemma~\ref{lem:kappa}.
+
+\begin{proposition}\label{prop:h2}
+With the choices of Section~1, we have
+\begin{equation}\label{eq:h2-bound}
+  h^2(G_{K,T}, V_n) + h^2(G_{K,T}, V_n^*(1)) \ll b_n n^{-1/2} (1 + \log n)^{D - 1}.
+\end{equation}
+The implied constant may depend on $X, K, T, p$, and the same bound holds afresh after any fixed finite extension of $K$ and any fixed finite enlargement of $T$. In particular, each term is $O(b_n n^{-1/3})$ for fixed genus.
+\end{proposition}
+
+\begin{proof}
+In $V_n(-1)$ and $V_n^*$ we choose $\Gamma$-stable lattices that we plug into~\eqref{eq:h2-op}. Over $F$ both representations factor through $\Gamma$ by~\eqref{eq:labute} and the multiplier formula, and their scalar weights are $n - 2$ and $-n$ since a scalar $z$ has multiplier $z^2$. Once $n$ is large enough, both weights avoid the finite exception sets $J_{\delta_i}$ that Proposition~\ref{prop:spec} supplies. For each of the finitely many operators $\delta_i$ in~\eqref{eq:h2-op} we apply~\eqref{eq:char-bounds} at $B = \sqrt{n}\log n$, and we bound the total nullity divided by $b_n$ for a single operator by a constant multiple of
+\[
+  n^{-D/2} \sum_{\lambda_1 \le B} e_\lambda \dim \ker(\delta_i \mid E_\lambda \otimes \chi^j) + \exp(-c_g (\log n)^2).
+\]
+From~\eqref{eq:spec} and injectivity of restriction from $K$ to $F$ we deduce~\eqref{eq:h2-bound}. After any fixed finite extension of $K$ or finite enlargement of $T$, we repeat the same argument verbatim.
+\end{proof}
+
+\subsection{Global and local dimensions}\label{sec:glob-loc}
+
+At each real place of $K$, complex conjugation on $H$ has multiplier $-1$ and trace $0$ since it interchanges the two complex Hodge spaces. The two roots in~\eqref{eq:trace} therefore have modulus $1$, and hence the trace of complex conjugation on $V_n$ is $o(b_n)$. By the global Euler characteristic formula~\cite[I.5.1]{Mil06}, each complex place contributes $b_n$ to $-\chi(G_{K,T}, V_n)$ while each real place contributes the dimension of the negative eigenspace, which is $(1/2 + o(1)) b_n$. Since $h^0(G_{K,T}, V_n) = 0$, from Proposition~\ref{prop:h2} we obtain
+\begin{equation}\label{eq:h1-asymp}
+  h^1(G_{K,T}, V_n) = (d/2 + o(1)) b_n.
+\end{equation}
+Locally at $v \mid p$, the Hodge filtration on $D_{\mathrm{dR},v}(H)$ has graded pieces $F^0/F^1$ and $F^{-1}/F^0$ that are each of dimension $g$. Since the iterated bracket map $H^{\otimes n} \twoheadrightarrow V_n$ is strict for the Hodge filtration after de Rham comparison, we have $\dim_{K_v} F^0 D_{\mathrm{dR},v}(V_n) \le g^n$ and hence
+\[
+  \dim_k D_n = d b_n + O_d(g^n).
+\]
+Over $1 \le n \le N$ we sum $\dim_k D_n$ and we bound $\dim S_N$ above by $\sum_{n=1}^N h^1(G_{K,T}, V_n)$ via \S\ref{sec:cohom-period} and~\eqref{eq:h1-asymp}. Since $R = g + \sqrt{g^2 - 1} > g$ and $B(N) \to \infty$, we establish~\eqref{eq:thmA} and complete Theorem~A. \hfill$\square$
+
+\subsection{The error from lower levels}\label{sec:kappa}
+
+In Section~10 we control the fibres of $\ell_{n-1} \colon S_{n-1} \to L_{n-1}$ through the localization kernel dimensions at lower depths:
+\[
+  \kappa_n = \dim \ker\!\left( H^1(G_{K,T}, V_n) \longrightarrow \bigoplus_{v \mid p} H^1(G_v, V_n) \right).
+\]
+
+\begin{lemma}\label{lem:kappa}
+We have $\kappa_n \ll b_n n^{-1/3}$ and $\sum_{m < n} \kappa_m = o(b_n)$.
+\end{lemma}
+
+\begin{proof}
+In Appendix~\ref{app:arith} we apply Poitou--Tate duality~\cite[I.4.10(a)]{Mil06} and local Euler characteristic and duality~\cite[I.2.3, I.2.8]{Mil06} and we prove that
+\[
+  \kappa_n \le h^2(G_{K,T}, V_n^*(1)) + \sum_{\substack{v \in T \\ v \nmid p,\; v\text{ finite}}} \bigl(h^0(G_v, V_n) + h^0(G_v, V_n^*(1))\bigr).
+\]
+There we also show via~\cite{RZ82,BL23,Ill21,SGA7} that after we pass to a fixed semistable extension $K_v'/K_v$ at each finite $v \in T$ with $v \nmid p$, a lift of geometric Frobenius acts on $H$ with weights in $\{0, -1, -2\}$ and at most $g$ eigenvalues of weight $0$ counting multiplicity.
+
+By embedding $V_n^*(1)$ into the Tate-twisted dual tensor product, we restrict attention to pure tensors of total weight $0$ or $-2$ in $H^{\otimes n}$, since only these can contribute to $H^0(G_{K_v'}, V_n)$ or $H^0(G_{K_v'}, V_n^*(1))$. Each such tensor has at most two positions of negative weight. Even after we count generalized eigenspaces, we bound the total local dimension at $v$ by $O_g(n^2 g^n)$. Combining this bound with Proposition~\ref{prop:h2} lets us deduce that $\kappa_n \ll b_n n^{-1/3}$ since $g < R$. Since $b_m \asymp R^m/m$, the terms with $m \le n/2$ are exponentially negligible against $b_n$, while for $n/2 < m < n$ we bound the ratios $b_m/b_n$ by a geometric progression in $n - m$. Thus $\sum_{m < n} \kappa_m = o(b_n)$.
+\end{proof}
+
+\section{Local coordinates over the field of moduli}\label{sec:moduli}
+
+In this section we turn to the geometric part of the proof. Over a number field $K$, a subvariety $Z \subset \prod_{v\mid p}\Res_{K_v/\mathbb{Q}_p} X_{K_v}$ can link two conjugate factor curves $X_i$ and $X_j$ by a geometric isomorphism that forces its brackets onto the diagonal of $X_i \times X_j$. To prevent these diagonal brackets from cancelling, we average over geometric automorphisms and we descend the graded Lie algebra to the field of moduli $K_0$, where corestriction sums all isomorphic diagonal copies with the same sign.
+
+Let $\Delta$ be the finite group of geometric automorphisms of the unpointed curve $X_{\bar K}$, and let us set
+\[
+  e = |\Delta|^{-1} \sum_{\gamma \in \Delta} \gamma, \qquad W_n = e V_n, \qquad w_n = \dim W_n.
+\]
+The graded Lie algebra action is independent of paths, and therefore we work with the unpointed curve. Moreover $e$ commutes with $G_K$ since Galois conjugation permutes $\Delta$.
+
+\begin{lemma}\label{lem:descent}
+The space $W_n$ carries a canonical continuous action of $G_{K_0}$ extending its $G_K$-action. Along even $n \to \infty$, we have $w_n \gg b_n$, and for a sufficiently large fixed finite set $T_0$ of places of $K_0$,
+\begin{equation}\label{eq:h1-desc}
+  h^1(G_{K_0, T_0}, W_n) \le (d_0/2 + o(1)) w_n.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Given $\sigma \in G_{K_0}$, we transport first to the conjugate curve $X^\sigma$ and then we compose with a geometric isomorphism $X^\sigma \xrightarrow{\sim} X$. Any two choices differ by an element of $\Delta$, which is trivial on $W_n$, and hence the descended $G_{K_0}$-action is well defined and obeys the composition law. Then we pick a finite Galois extension $E/\mathbb{Q}$ containing $K$ over which every isomorphism between isomorphic conjugates of $X$ is defined. Since there are finitely many such isomorphisms, restricting to the open subgroup $G_E$ shows that the action is continuous. In this descent we require no model of $X$ over $K_0$.
+
+Every finite-order symplectic operator has eigenvalues on the unit circle that occur in reciprocal pairs. Apart from $\pm I$, its trace on $H$ has absolute value strictly less than $2g$, and by~\eqref{eq:trace} its trace on $V_n$ is exponentially smaller than $b_n$. By Betti comparison we transfer this bound to every $\gamma \in \Delta$. For even $n$ the identity and $-I$ (when present) each contribute $b_n$, and when we average over $\Delta$ we deduce that $w_n \gg b_n$.
+
+At any real place of $K_0$ we choose a complex embedding above it. Complex conjugation on $W_n$ is induced by the antiholomorphic self-map of the complex curve that we form by composing conjugation with a chosen geometric isomorphism. To compute its trace on $W_n$, we multiply this operator by $e$ on all of $V_n$. Every summand comes from an antiholomorphic automorphism $c$, which is of finite order since $c^2$ is holomorphic. On Betti homology $c$ has real entries and multiplier $-1$ since it reverses orientation. If we multiply $c$ by $\sqrt{-1}$, we form a finite-order symplectic operator that cannot equal $\pm I$ since the original matrix is real, and this rescaling alters the trace in degree $n$ only by a factor of modulus $1$. By~\eqref{eq:trace} the trace of complex conjugation on $W_n$ is therefore $o(b_n)$.
+
+For the ramification set we choose $T_0$ to contain all places below $T$ and all places over rational primes that ramify in $E$. By restricting to $E$ we deduce that $W_n$ is unramified outside $T_0$ and that $h^0(G_{K_0, T_0}, W_n) = 0$. In degree two, $H^2(G_{K_0, T_0}, W_n)$ injects into the $H^2$ of $V_n$ over $E$ (where we allow all places above $T_0$), in which $W_n$ is a direct summand of $V_n$. Combining Proposition~\ref{prop:h2} over $E$ with the trace calculation and the global Euler characteristic formula lets us establish~\eqref{eq:h1-desc}.
+\end{proof}
+
+\subsection{Summing conjugate coordinates}\label{sec:sum-conj}
+
+Inside $D_n$ we write $I_n$ for the image under~\eqref{eq:Dm} of the global classes in $H^1(G_{K,T}, V_n)$ that are crystalline at every $v \mid p$. At each place $w \mid p$ of $K_0$, the representation $W_n$ is de Rham since it becomes crystalline over a completion of $E$ and de Rham periods descend by Galois descent. Over $k$ we set
+\[
+  D_n^0 = \bigoplus_{w \mid p} D_{\mathrm{dR}, w}(W_n)/F^0.
+\]
+Inside $H^1(G_{K_0, T_0}, W_n)$ we take all classes whose local restrictions over $E$ are crystalline above $p$. Over $E$ (where~\eqref{eq:Dm} holds on the summand $W_n$) we apply the local Bloch--Kato logarithm and we descend to $D_n^0$. At each place of $E$ above $w$, functoriality makes the logarithm invariant under the local Galois group and filtered de Rham periods commute with scalar extension. Thus we identify the invariants canonically with $D_{\mathrm{dR},w}(W_n)/F^0$. For the resulting subspace we write $I_n^0 \subset D_n^0$. Along even depths~\eqref{eq:h1-desc} gives $\dim_k I_n^0 \le (d_0/2 + o(1)) w_n$.
+
+Once we extend scalars to $\bar k$, we index the summands of $D_n \otimes_k \bar k$ by embeddings $\sigma \colon K \hookrightarrow \bar k$ and those of $D_n^0 \otimes_k \bar k$ by embeddings $\tau \colon K_0 \hookrightarrow \bar k$. Whenever $\sigma$ extends $\tau$, we identify the invariant quotient $e_\sigma D_{n,\sigma}$ with $D_{n,\tau}^0$. For isomorphic conjugates these identifications agree under every geometric isomorphism: over $E$ that is the defining transport of $W_n$, and graded de Rham comparison is functorial for geometric isomorphisms by~\cite[Theorem~1.4]{Bet23b} and \S\ref{sec:cohom-period}. Every coordinate space $D_{n,\tau}^0$ has dimension between $w_n - g^n$ and $w_n$.
+
+Then we define $N_n \colon D_n \to D_n^0$ as projection by $e$ followed by local field traces. In geometric coordinates this map is
+\begin{equation}\label{eq:trace-proj}
+  N_n\bigl((x_\sigma)_\sigma\bigr)_\tau = \sum_{\sigma \mid \tau} e_\sigma x_\sigma, \qquad N_n(I_n) \subset I_n^0.
+\end{equation}
+To prove the inclusion in~\eqref{eq:trace-proj}, we allow all places above $T_0$ upstairs, apply $e$ on cohomology, and corestrict from $K$ to $K_0$. By Mackey's double-coset formula, when we restrict the result to $E$ we recover the sum of conjugates that is indexed by the cosets of $G_K$ in $G_{K_0}$ since $G_E$ is normal and lies in every conjugate. At every place above $p$ each summand is crystalline by restriction, and the local logarithm commutes with conjugation and scalar extension (on the grades this follows from the fundamental exact sequence defining the Bloch--Kato exponential~\cite[\S3.8]{BK90}). If we fix an embedding of $E$ over $\tau$, we recover the exact sum in~\eqref{eq:trace-proj}, where we count every embedding $\sigma \mid \tau$ once even at ramified primes.
+
+\subsection{Choosing places}\label{sec:choosing-places}
+
+Each coordinate space $D_{n,\tau}^0$ sits inside $D_n^0 \otimes_k \bar k$ as the subspace that is supported at $\tau$. To separate places we fix $\epsilon = 1/(4 d_0)$, and for each sufficiently large even $n$ we select all embeddings $\tau \colon K_0 \hookrightarrow \bar k$ that satisfy
+\begin{equation}\label{eq:select}
+  \codim_{D_{n,\tau}^0}\!\bigl((I_n^0 \otimes_k \bar k) \cap D_{n,\tau}^0\bigr) \ge \epsilon w_n.
+\end{equation}
+The intersections $(I_n^0 \otimes_k \bar k) \cap D_{n,\tau}^0$ for distinct $\tau$ form a direct sum inside $I_n^0 \otimes_k \bar k$. If more than $\lfloor d_0/2 \rfloor$ embeddings failed~\eqref{eq:select}, their intersection dimensions would sum to at least $(\lfloor d_0/2 \rfloor + 1)(1 - \epsilon - o(1)) w_n$, which contradicts~\eqref{eq:h1-desc}. By Galois invariance of dimensions the selected set of embeddings is stable under $\Gal(\bar k / k)$, and hence it is a union of orbits corresponding to places $w \mid p$ of $K_0$ where each orbit has size $[K_{0,w} : \mathbb{Q}_p]$. Once we pass to an infinite subsequence of even $n$ on which this finite set is constant, we fix the place set $P_0$ and prove the degree bound $\sum_{w \in P_0} [K_{0,w} : \mathbb{Q}_p] \ge \lceil d_0/2 \rceil$ of Theorem~B.
+
+\section{Supported brackets on arbitrary subvarieties}\label{sec:brackets}
+
+With $P_0$ fixed, we now prove the uniform linear lower bound $c_n(Z) \ge c\, b_n$ that contradicts~\eqref{eq:master-preview}. For any subvariety $Z$ that has a nonconstant coordinate above $P_0$, we split the active factor curves into the isomorphic class $J$ (which $N_n$ sums with positive multiplicity $|J|$) and the non-isomorphic competitors outside $J$ (which we eliminate by consecutive-block brackets).
+
+Set $Y = \prod_{v \mid p} \Res_{K_v/k} X_{K_v}$, where over $\bar k$ the variety $Y$ is a product of $d$ curves $X_i$ indexed by the embeddings of $K$ into $\bar k$. Let $Z \subset Y$ be a smooth geometrically integral locally closed subvariety with a point $a \in Z(k)$. At $a$ we write $G_m(Z)$ for its depth-$m$ de Rham fundamental group and $C_m(Z) = \ker(G_m(Z) \to G_{m-1}(Z))$ for the top central kernel (where $G_0(Z)$ is trivial). Passing to the top grade into the product of the de Rham groups of the curves and quotienting by $F^0$, we form a $k$-linear map
+\begin{equation}\label{eq:fmZ}
+  f_{m,Z} \colon C_m(Z) \longrightarrow D_m.
+\end{equation}
+The graded target is independent of paths from the original base points, and thus $f_{m,Z}$ is well defined over $k$ by restriction of scalars; below we use only its image.
+
+\begin{proposition}\label{prop:brackets}
+Suppose that one of the projections of $Z_{\bar k}$ to a factor curve $X_i$ above $P_0$ is nonconstant. Then for all sufficiently large even $n$ in the subsequence of \S\ref{sec:choosing-places},
+\begin{equation}\label{eq:cnZ}
+  c_n(Z) := \dim\bigl((\im f_{n,Z} + I_n) / I_n\bigr) \ge c\, b_n,
+\end{equation}
+where both $c > 0$ and the depth threshold are independent of $Z$ and $a$.
+\end{proposition}
+
+\subsection{Dependence in degree one}\label{sec:deg1}
+
+Over $\bar k$ we call a projection $\rho_j \colon Z_{\bar k} \to X_j$ \emph{active} if it is nonconstant, and we let $P$ be the image of the first de Rham homology of $Z_{\bar k}$ inside $\bigoplus_j H_j$, which is the direct sum of the first de Rham homologies of the factor curves. Then $P$ projects surjectively onto $H_j$ for every active $j$.
+
+Above $P_0$ we fix an active index $i$ that lies over a selected embedding $\tau$, and we let $J$ be the set of all indices $j$ (including $i$) for which $\rho_j = \phi_j \circ \rho_i$ for some geometric isomorphism $\phi_j \colon X_i \xrightarrow{\sim} X_j$. Every $j \in J$ restricts to the same embedding $\tau$ of $K_0$ by the definition of the field of moduli: the isomorphism scheme is finite, and thus geometric isomorphism over $\bar k$ is equivalent to isomorphism over $\overline{\mathbb{Q}}$. In Appendix~\ref{app:albanese} we use the Albanese map and Abel--Jacobi immersions and we prove that if $j$ is active and the image of $P$ in $H_i \oplus H_j$ is the graph of an isomorphism $H_i \xrightarrow{\sim} H_j$, then $j \in J$ (since the Abel--Jacobi embeddings into the Jacobians force a homology-graph correspondence to lift to an isomorphism of the curves).
+
+For every active index $j \notin J$ we therefore pick a vector $v_j \in P$ that satisfies
+\[
+  (v_j)_j = 0, \qquad (v_j)_i \ne 0.
+\]
+Otherwise projection of $P$ to $H_i$ would factor linearly through projection to $H_j$. Surjectivity onto both factors and equality of their dimensions would then force the image in $H_i \oplus H_j$ to be the graph of an isomorphism, which puts $j$ in $J$.
+
+\subsection{Independent choices of bases in consecutive blocks}\label{sec:blocks}
+
+Before we quotient by $F^0$, the image of $C_n(Z)$ in degree $n$ contains every length-$n$ iterated bracket of elements of $P$ that we form by lifting degree-one elements to $\Lie G_n(Z)$ (different lifts do not change the top grade). Every such bracket is diagonal on $J$ via the isomorphisms $\phi_j$ and is zero at all inactive factors. Below we show that the brackets that are supported solely on $J$ span all but $o(b_n)$ dimensions of the diagonal copy of the surface grade at $i$.
+
+\begin{figure}[t!]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig2_blocks.pdf}
+  \caption{Consecutive-block bracket separation in \S\ref{sec:blocks}. Partitioning the $n-1$ adjoint slots into $s$ consecutive blocks (one per active competitor outside $J$) with a symplectic basis containing $(v_r)_i$ in block~$r$ isolates diagonal brackets supported on $J$: (a)~every word using $v_r$ in every block vanishes at all competitors; (b)~words omitting $v_j$ in some block~$j$ number at most $o(b_n)$ by~\eqref{eq:exceptions}.}
+  \label{fig:blocks}
+\end{figure}
+
+Since the surface Lie algebra at $i$ is generated in degree one, by the Jacobi identity we span its degree-$n$ piece by the iterated adjoint expressions
+\[
+  \ad(u_1)\cdots\ad(u_{n-1})(u_n), \qquad u_l \in H_i.
+\]
+If there are no active competing factors outside $J$, we lift each letter directly to $P$ by surjectivity. Otherwise let $s \le d - 1$ be the number of active indices outside $J$, and let us split the $n - 1$ operator slots consecutively into $s$ blocks of lengths $m_1, \dots, m_s$ that differ by at most one (Figure~\ref{fig:blocks}). In block $j$ (which corresponds to the $j$-th competitor) we pick a symplectic basis of $H_i$ that contains $(v_j)_i$, and we lift every basis letter to $P$ while we send $(v_j)_i$ to $v_j$. For the final generator $u_n$ we choose arbitrary basis lifts in $P$.
+
+Within each block the adjoint action factors through the enveloping algebra of the surface Lie algebra at $i$, where we span that block by the normal words of Section~3 in the basis that we chose. Since we carry out this spanning step solely at $i$ before we lift, we require neither that our lifts obey a surface relation in $P$ nor any rewriting across block boundaries. By multilinearity, any word that contains $(v_j)_i$ in every block $j$ lifts to a bracket that is zero at every active competitor outside $J$. An exceptional word omits $(v_j)_i$ in at least one block $j$, where we have at most $(2g - 1)^{m_j}$ normal words in that block, $O_g(R^{m_l})$ normal words in every other block $l$, and $2g$ choices for $u_n$. By summing over $j$ we bound the total number of exceptional words by
+\begin{equation}\label{eq:exceptions}
+  C_{d,g}\, R^{n-1} \left(\frac{2g - 1}{R}\right)^{\lfloor (n - 1)/s \rfloor} = o(b_n),
+\end{equation}
+uniformly in $Z$ and $a$, since $R - (2g - 1) = \sqrt{g^2 - 1} - (g - 1) > 0$ for all $g \ge 2$ and $s \le d - 1$. If we delete these exceptional vectors from a spanning set, we drop the dimension by at most their count.
+
+\subsection{The obstruction on that diagonal}\label{sec:diag-obs}
+
+On the entire diagonal that is supported on $J$, if we compose the Hodge quotient with the trace-projection $N_n$ of~\eqref{eq:trace-proj}, we obtain a surjection onto the single selected coordinate $D_{n,\tau}^0$ that is zero on all other coordinates. After we identify the conjugates $X_j$ ($j \in J$) via the geometric isomorphisms $\phi_j$ (which is valid by functoriality of graded de Rham comparison~\cite[Theorem~1.4]{Bet23b}), every $j \in J$ yields the same projection onto $e$-invariants since $e$ absorbs any difference of isomorphisms. Their sum is $|J|$ times that projection, and $|J| \ne 0$ in characteristic zero even if $p \mid |J|$. Since projection onto the direct summand $W_n$ is surjective on the filtered quotient, by~\eqref{eq:exceptions} the supported brackets that we built fill $D_{n,\tau}^0$ up to codimension $o(b_n)$. Modulo $I_n^0$ their image therefore has dimension at least $\epsilon w_n - o(b_n)$ by~\eqref{eq:select}. Since~\eqref{eq:trace-proj} maps $I_n$ into $I_n^0$, we deduce the same lower bound for $c_n(Z)$ after we extend scalars to $\bar k$ and hence over $k$. Together with Lemma~\ref{lem:descent}, we complete the proof of Proposition~\ref{prop:brackets}. \hfill$\square$
+
+\section{Horizontal dimension and a dense formal germ}\label{sec:horiz}
+
+To convert the bracket lower bound of Proposition~\ref{prop:brackets} into finiteness, we need the two differential-analytic inputs that stand behind~\eqref{eq:master-preview}: a horizontal-lift dimension lower bound on path bundles and the extraction of a Zariski-dense formal germ from an infinite $p$-adic locus. In both steps we follow~\cite[Propositions~4.1--4.2]{Dog24} and the constant Lie subalgebra argument of~\cite[\S3]{BCFN26}, and in Appendix~\ref{app:horiz} we supply the complete proofs.
+
+\subsection{A formal statement for path bundles}\label{sec:path-bundles}
+
+Let $Z$ be smooth and geometrically integral over $k$ with $a \in Z(k)$, and let $P_m(Z) \to Z$ be the depth-$m$ algebraic de Rham path torsor from $a$ with its flat principal connection under $G_m(Z)$, which we construct via algebraic unipotent connections as in~\cite[\S3]{Bet23b} and~\cite[\S3.5]{Dog24} (in Appendix~\ref{app:horiz} we record finite type and pullback functoriality). The compatible projections $P_m(Z) \to P_{m-1}(Z)$ are torsors under the central kernels $C_m(Z)$.
+
+\begin{lemma}\label{lem:horiz}
+Suppose that a formal germ $\Spf k[[t_1, \dots, t_r]] \to Z$ through $a$ is Zariski dense and immersive at the origin. Let $V$ be the Zariski closure in $P_m(Z)$ of its unique horizontal lift through the identity. Then
+\begin{equation}\label{eq:horiz}
+  \dim V \ge \dim G_m(Z) + r.
+\end{equation}
+\end{lemma}
+
+As we show in Appendix~\ref{app:horiz}, flatness forces the principal connection form $\Omega$ on $V$ to take values generically in a fixed Lie subalgebra $\mathfrak{h} \subset \Lie G_m(Z)$. By Tannaka duality we rule out any proper subalgebra $\mathfrak{h} \subsetneq \Lie G_m(Z)$ via a nontrivial additive character that we construct, whence $\mathfrak{h} = \Lie G_m(Z)$. Once we pair $\dim \mathfrak{h}$ with the $r$ linearly independent partial derivatives that annihilate $\Omega$, we deduce~\eqref{eq:horiz}.
+
+\subsection{Extracting the germ without a closed image hypothesis}\label{sec:germ}
+
+For the constructible image of $\ell_n$ we write $\mathcal{B}_n = \ell_n(S_n(\overline{\mathbb{Q}}_p)) \subset L_n$, where a $k$-point lies in $\mathcal{B}_n$ precisely when it has a geometric global lift. Suppose that the preimage $j_n^{-1}(\mathcal{B}_n) \subset Y(k)$ has infinite projection at some place of $K$ above $P_0$. In Appendix~\ref{app:horiz} we cover the compact space $Y(k)$ by finitely many closed coordinate polydiscs in affine charts and we apply Tate-algebra Noether normalization~\cite[Ch.~2]{Bos14} to an irreducible component of the radical ideal of series that vanish on the solutions in one disc. From this we produce:
+\begin{enumerate}
+  \item a smooth, geometrically integral, locally closed subvariety $Z \subset Y$ with at least one nonconstant geometric projection above $P_0$;
+  \item a point $a \in Z(k)$ and an immersive, Zariski-dense formal germ $\Spf k[[t_1, \dots, t_r]] \to Z$ through $a$ of dimension $r > 0$ whose map to $L_n$ via the analytic coordinates $j_n$ sends the generic point of the germ into $\mathcal{B}_n$.
+\end{enumerate}
+In this extraction we need neither that the set of rational lifts be analytic nor that taking Zariski closure commute with intersection.
+
+\section{Counting the final fibres}\label{sec:final}
+
+In this section we assemble Lemma~\ref{lem:horiz} and the fibre count of Lemma~\ref{lem:fibres} and we complete the proof of Theorem~B.
+
+Take $n$ in the infinite subsequence of even depths that we selected in \S\ref{sec:choosing-places}, and suppose for contradiction that the projection of $j_n^{-1}(\mathcal{B}_n)$ to some place of $K$ above $P_0$ is infinite. Let $Z$, $a \in Z(k)$, and the formal germ of dimension $r > 0$ be the data that we extracted in \S\ref{sec:germ}. By Lemma~\ref{lem:hodge} we pick a Zariski open neighborhood $U_a \subset Z$ of $a$ over which algebraic local Hodge paths exist. We set $P_m = P_m(Z)|_{U_a}$ for $1 \le m \le n$ (taking the depth-zero bundle to be $U_a$). Since $P_m \subset P_m(Z)$ is a Zariski open that contains the lifted origin, its structure group $G_m(Z)$, central kernels $C_m(Z)$, and fibre dimension are unchanged. The Zariski closure of the lifted formal germ in $P_m$ is the nonempty open subset $V \cap P_m$ of $V$, and by~\eqref{eq:horiz} we still have $\dim V \ge \dim G_m(Z) + r$.
+
+Over $U_a$ we map each path into the product of path bundles on the factor curves, precompose with the fixed crystalline paths from the original base points to $a$, and pass to the left coset using the algebraic Hodge paths of Lemma~\ref{lem:hodge}. In this way we build compatible algebraic morphisms
+\[
+  q_m \colon P_m \longrightarrow L_m
+\]
+that are defined over $k$ and match the left-coset sign convention that we fixed in \S\ref{sec:cohom-period}. By \S\ref{sec:cohom-period} the horizontal lift of the formal germ maps to $j_m$ along the germ. On each fibre of $P_m \to P_{m-1}$ over a fixed $h \in P_{m-1}$, right translation by the central group $C_m(Z)$ shows that $q_m$ into the fibre of $L_m \to L_{m-1}$ is affine with linear part $f_{m,Z}$ from~\eqref{eq:fmZ}, since conjugation by any path gives the canonical identification on the top grade.
+
+\begin{lemma}\label{lem:fibres}
+For the constructible set of paths admitting a geometric global lift, we have
+\begin{equation}\label{eq:fibres}
+  \dim q_n^{-1}(\mathcal{B}_n) \le \dim Z + \dim G_n(Z) - c_n(Z) + \sum_{m < n} \kappa_m.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Over an algebraic closure $\bar k$, first we bound the dimension of every fibre of $\ell_{n-1} \colon S_{n-1} \to L_{n-1}$ by $\sum_{m < n} \kappa_m$. Once we fix the local class and the depth-$(m-1)$ global class, any two global lifts at depth $m$ differ by a class in $H^1(G_{K,T}, V_m)$ whose localizations above $p$ are zero by freeness of the local central action. Each nonempty fibre of the step-$m$ lift therefore lies in a single orbit of that kernel vector group. Since cohomology of the grades commutes with scalar extension~\cite[Proposition~2.2.4]{Bet23a}, by induction up the tower we bound the fibre dimension of $\ell_{n-1}$ by $\sum_{m < n} \kappa_m$.
+
+Then we consider the constructible image of $P_n \times_{L_n} S_n$ inside $P_n \times S_{n-1}$. Over any $h \in P_{n-1}$, the second entry $s \in S_{n-1}$ satisfies $\ell_{n-1}(s) = q_{n-1}(h)$, whence the locus of possible $s$ has dimension at most $\sum_{m < n} \kappa_m$. For each fixed $s$, by \S\ref{sec:cohom-period} the localized lifts in $L_n$ are either empty or lie in a single translate of $I_n$. On the fibre of $P_n \to P_{n-1}$ over $h$ the map $q_n$ is affine with linear part $f_{n,Z}$, and the preimage of that translate is either empty or has dimension
+\[
+  \dim C_n(Z) - \dim\bigl((\im f_{n,Z} + I_n)/I_n\bigr) = \dim C_n(Z) - c_n(Z).
+\]
+To this fibre dimension we add $\dim P_{n-1} = \dim Z + \dim G_{n-1}(Z)$ and the bound on $s$, and then we project to $P_n$ to establish~\eqref{eq:fibres}.
+\end{proof}
+
+By \S\ref{sec:germ} the generic point of the lifted formal germ lies in $q_n^{-1}(\mathcal{B}_n)$, and hence its Zariski closure $V \cap P_n$ has dimension at most the right-hand side of~\eqref{eq:fibres}. Comparing~\eqref{eq:horiz} with~\eqref{eq:fibres} lets us deduce that
+\[
+  c_n(Z) \le \dim Z - r + \sum_{m < n} \kappa_m.
+\]
+For every sufficiently large $n$ in the subsequence that we fixed in \S\ref{sec:choosing-places}, this contradicts Proposition~\ref{prop:brackets} and Lemma~\ref{lem:kappa} since $\dim Z \le d$ and all bounds are uniform in $Z$ and $a$. At any such depth $n$ the projection of $j_n^{-1}(\mathcal{B}_n)$ to every place of $K$ above $P_0$ is therefore finite. Since there are finitely many such places, the joint projection to $\prod_{v \mid P_0} X(K_v)$ is finite as well. Since truncation preserves the lifting condition, we carry this finiteness forward to every larger depth and complete the proof of Theorem~B. \hfill$\square$
+
+\section{Discussion}\label{sec:discussion}
+
+In Theorems~A and~B we complete the nonabelian Chabauty proof of finiteness over arbitrary number fields, yet several natural questions remain open where the arithmetic and geometric methods that we use stop.
+
+In Theorem~B we prove finite projection to places above $p$ that carry at least half of the degree $d_0 = [K_0:\mathbb{Q}]$. The reason that we stop at half is that the Euler-characteristic bound~\eqref{eq:h1-desc} that we prove limits only the total dimension of $I_n^0$ and does not constrain how $I_n^0$ meets individual coordinates:
+
+\begin{openquestion}[Full simultaneous finiteness]\label{oq:full}
+For every smooth projective curve $X$ of genus $g \ge 2$ over a number field $K$ and every odd prime $p$ of good reduction, is the entire simultaneous locus $X(K \otimes \mathbb{Q}_p)_{T,n}$ finite for all sufficiently large~$n$?
+\end{openquestion}
+
+At completely split primes this full simultaneous finiteness follows from Jannsen's or the Bloch--Kato conjecture for all powers $X^m$~\cite[Theorem~1.1(2)]{Dog24}. Whenever $K_0$ has a single place above $p$ (which includes $K_0 = \mathbb{Q}$ and every prime $p$ that is inert in $K_0$), we already obtain full simultaneous finiteness from Theorem~B.
+
+In our proof we produce no explicit depth $n_0$, since the Ore denominators $\delta_i$ in~\eqref{eq:h2-op} are obtained nonconstructively and the specialization bound that we prove in \S\ref{sec:spec-deg} relies on Strassmann's theorem and compactness of $p\mathbb{Z}_p$:
+
+\begin{openquestion}[Effective depth bounds]\label{oq:effective}
+Can one determine an explicit depth $n_0(X, K, p, T)$ beyond which Theorem~B holds?
+\end{openquestion}
+
+In a related direction, Betts~\cite{Bet23a} turns Selmer-dimension bounds into explicit upper bounds on $\#X(\mathbb{Q})$ under the Bloch--Kato conjecture.
+
+In the Corollary we need only finiteness of the projection. Over $\mathbb{Q}$, Kim~\cite[Conjecture~3.1]{BDCKW18} conjectured that the refined Chabauty--Kim locus eventually cuts out the rational points exactly, and~\cite[Remark~3.2]{BDCKW18} anticipated a number-field analogue while leaving its precise statement open:
+
+\begin{openquestion}[A number-field analogue of Kim's conjecture; cf.~{\cite[Conjecture~3.1 and Remark~3.2]{BDCKW18}}]\label{oq:kim}
+For every smooth projective curve $X$ of genus $g \ge 2$ over a number field $K$ and every odd prime $p$ of good reduction, does the refined simultaneous Chabauty--Kim locus imposing the local Kummer conditions of~\cite[\S3.1]{Dog24} at all places equal the diagonal image of $X(K)$ for all sufficiently large~$n$?
+\end{openquestion}
+
+In~\eqref{eq:locus} we impose no local conditions away from $p$, and therefore any exact-equality question must be posed for the refined locus of~\cite[\S3.1]{Dog24}.
+
+The hypothesis that $p$ is odd enters our argument in several places, including the finite \'etale degree-$16$ cover $[2]$ for genus $g = 2$ that we build in \S\ref{sec:crys-paths}, cohomological dimension two and the vanishing of real-place cohomology in \S\ref{sec:uniform}, \S\ref{sec:torsion}, and \S\ref{sec:kappa}~\cite[I.4.10(c)]{Mil06}, the square root of the multiplier in $1 + p\mathbb{Z}_p$ that we take in Section~5, and the convergence of $\exp(p X_i)$ in \S\ref{sec:spec-deg}. Every curve over $K$ has infinitely many odd primes of good reduction, and thus excluding $p = 2$ does not affect the Corollary. To extend Theorems~A and~B to $p = 2$, we would expect to replace $[2]$ by $[3]$ in \S\ref{sec:crys-paths}, pass to a totally imaginary extension in Sections~4 and~6, and work inside a deeper congruence subgroup in Section~5.
+
+\section*{Acknowledgments}
+
+This work was done overwhelmingly by AI models, steered by the author, variously using Anthropic's Claude, OpenAI's ChatGPT and Google's Gemini. The author stands behind every result and claim in this paper and assumes full responsibility for its correctness.
+
+\appendix
+
+\section{Crystalline paths and algebraic local Hodge paths}\label{app:crys}
+
+In this appendix we give the complete proofs of the crystalline path properties that we stated in \S\ref{sec:crys-paths} as well as Lemma~\ref{lem:hodge} and the horizontal continuation formula from \S\ref{sec:cohom-period}.
+
+\subsection{Pro-crystallinity at all \texorpdfstring{$g \ge 2$}{g >= 2} and path torsors}
+
+Fix $v \mid p$, write $L = K_v$, and let $\mathcal{X}/\mathcal{O}_L$ be the smooth proper model of $X_L$. Below we prove that $U(X_L, x)$ is pro-crystalline at every point $x \in X(L) = \mathcal{X}(\mathcal{O}_L)$ for every genus $g \ge 2$ and arbitrarily ramified $L$.
+
+When $g \ge 3$ the unmarked inequality~\cite[\S2, (1)]{AIK15} reads $g - 3 \ge 0$, and we apply~\cite[Theorems~1.6 and~1.9]{AIK15} directly to $(\mathcal{X}, x)$ to prove that the coordinate ring of $U(X_L, x)$ is ind-crystalline.
+
+Suppose now that $g = 2$. For this case we let $\mathcal{J} = \Pic^0_{\mathcal{X}/\mathcal{O}_L}$ be the smooth proper relative Jacobian and $\iota_x \colon \mathcal{X} \hookrightarrow \mathcal{J}$ be the Abel--Jacobi immersion $y \mapsto [y - x]$. Multiplication by $2$ on $\mathcal{J}$ is finite \'etale of degree $2^{2g} = 16$ since $p$ is odd and $2 \in \mathcal{O}_L^\times$. Along $\iota_x$ we pull this cover back and we form
+\[
+  \pi \colon \mathcal{Y} = \mathcal{X} \times_{\iota_x, \mathcal{J}, [2]} \mathcal{J} \longrightarrow \mathcal{X},
+\]
+which is a smooth proper finite \'etale cover of degree $16$ over $\mathcal{O}_L$ with base point $y_0 = (x, 0) \in \mathcal{Y}(\mathcal{O}_L)$. On geometric fibres $\iota_x$ induces an isomorphism on abelianized fundamental groups and therefore a surjection $\pi_1(X_{\bar L}) \twoheadrightarrow \pi_1(J_{\bar L}) \twoheadrightarrow J[2](\bar L)$. Thus $\mathcal{Y}/\mathcal{O}_L$ is geometrically connected. By Riemann--Hurwitz we compute its genus as
+\[
+  g(Y_L) = 1 + 16(2 - 1) = 17 \ge 3.
+\]
+The unpunctured case of~\cite[Theorems~1.6 and~1.9]{AIK15} ($17 - 3 = 14 \ge 0$) applies to $(\mathcal{Y}, y_0)$ and shows that $\mathcal{O}(U(Y_L, y_0))$ is ind-crystalline. On $H^1_{\mathrm{\acute et}}(X_{\bar L}, k)$ we have $\tr_\pi \circ \pi^* = 16 \cdot \id$, whence the dual pushforward $\pi_* \colon H_1(Y_{\bar L}, k) \to H_1(X_{\bar L}, k)$ is surjective. Since $\gr \Lie U(X_L, x)$ is generated in degree one by~\eqref{eq:labute}, the induced map $\pi_* \colon U_n(Y_L, y_0) \to U_n(X_L, x)$ is surjective for every $n \ge 1$. Thus we embed $\mathcal{O}(U(X_L, x))$ $G_L$-equivariantly into the ind-crystalline ring $\mathcal{O}(U(Y_L, y_0))$ and show that it is ind-crystalline. For all $g \ge 2$ each finite-depth coordinate ring $\mathcal{O}(U_n(X_L, x))$ is therefore ind-crystalline (a directed union of finite-dimensional crystalline $G_L$-representations). By taking the dual of the cotangent space at the identity, we deduce that every finite-depth Lie algebra $\Lie U_n(X_L, x)$ is crystalline.
+
+To extend ind-crystallinity to path torsors, first we prove that no nonzero homogeneous element of the surface Lie algebra~\eqref{eq:labute} commutes with all of $H$. In the enveloping algebra $A$ of Section~3, normal words omit only the adjacent pair $e_1 f_1$. Since $g \ge 2$ we have a second pair $e_2$ and $f_2$, and whenever we multiply a normal word on either side by $e_2$ or $f_2$ we need no reduction. If we compare first letters and cancel terms successively, any homogeneous polynomial that commutes with $e_2$ must be a scalar multiple of a power of $e_2$, and commuting with $f_2$ forces it to be zero in positive degree. Inspecting the lowest nonzero homogeneous term of a logarithm lets us deduce that the center of $U_{n+1}$ is precisely its last grade $V_{n+1}$.
+
+Given any two points of $X(L)$, we conjugate by a depth-$(n+1)$ path and we embed the depth-$n$ path torsor as a closed subscheme of the scheme of linear isomorphisms between the two depth-$(n+1)$ Lie algebras. Once we fix one path, this map is a translate of the adjoint image modulo the last grade, and in characteristic zero the image of a homomorphism of algebraic groups is closed. Before we fix any path, this embedding is $G_L$-equivariant. The target coordinate ring is ind-crystalline by tensor operations and inversion of the determinant, and therefore its quotient is ind-crystalline as well. If we apply $D_{\mathrm{cris}}$ to the torsor identity, we form a torsor under the crystalline group over the maximal unramified subfield of $L$ (as follows after we extend scalars to the period ring), and by unipotence it has a point. Every local Kummer class is therefore crystalline. Since the residue-degree power of Frobenius on $D_{\mathrm{cris}}(V_i)$ has weight $-i$ by good reduction,~\eqref{eq:labute}, and the Weil theorem, we solve successively on central grades and we build a unique Frobenius-fixed path.
+
+\subsection{Proof of Lemma~\ref{lem:hodge} and horizontal continuation}
+
+\begin{proof}[Proof of Lemma~\ref{lem:hodge}]
+The de Rham path torsor from $b$ over $X_L$ is algebraic together with its flat connection. By proper GAGA the filtered universal bundles of~\cite[Proposition~5.3]{Bet23b} are algebraic along with their subbundles and structure maps. In each fibre a Hodge path is a point in $F^0$ of the path torsor, which is the same as a path that identifies the filtered universal objects at the two endpoints: group-like elements are paths, composition and inversion preserve $F^0$~\cite[\S5.1]{Bet23b}, and when we apply a filtered path to the distinguished element in $F^0$ we recover the path. By the filtered comparison and Hodge trivializations of crystalline classes~\cite[Lemma~3.1.12 and \S3.1.2]{Bet23a}, such paths exist over every finite extension at points that are defined over it.
+
+To pass to finite order we pick an order large enough that the action on the universal bundles through that order detects $U_m^{\mathrm{dR}}$. Such an order exists since matrix coefficients of these bundles exhaust the coordinate ring and $U_m^{\mathrm{dR}}$ has finitely generated coordinate ring. If we need to, we enlarge this order until the image at depth $m$ of the stabilizer of their filtrations equals $F^0 U_m^{\mathrm{dR}}$. Those images form a decreasing chain of closed subgroups and therefore stabilize. Their intersection is the image of the full stabilizer (since lifts at each fixed finite order form nested cosets of algebraic subgroups and stabilize), and by strictness the full stabilizer projects onto $F^0 U_m^{\mathrm{dR}}$. In a local algebraic path trivialization at that finite order, the flags vary inside the orbit of the base flags under the finite unipotent image group. Since this holds fibrewise at all closed points by the existence above, the map from the reduced curve factors through that locally closed orbit. Along the orbit map we pull back and we form a torsor under the stabilizer, which has sections on Zariski affines by successive vector-group quotients. Projecting those sections produces the algebraic local Hodge paths at depth $m$ that we want.
+\end{proof}
+
+At any point $a \in X(L)$ the fixed crystalline path from $b$ to $a$ is a de Rham path under comparison, and on a small closed coordinate disc around $a$ its horizontal continuation coincides with the crystalline path to the variable point by~\cite[Theorem~6.1, Remark~6.3, and \S7]{Bet23b}. On the universal objects, transport preserves potentially semistable structures and agrees under comparison with ordinary horizontal transport. If we apply it to the group-like identity between coinciding endpoints, we recover the unique Frobenius-fixed path out of $a$, which we compose with the fixed path from $b$ to $a$. Thus if we let $\gamma$ be the horizontal path and $h$ be a local algebraic Hodge path, we express the local logarithm as the left coset $F^0 \cdot h^{-1}\gamma$~\cite[\S3.1.2]{Bet23a}. From this we deduce local analyticity and the formula on completions, and we extend it verbatim to products and to restrictions of scalars (which after we pass to a splitting field simply take the conjugate copies) without any reduction hypothesis on the restriction of scalars itself.
+
+\section{Technical arithmetic proofs for Sections~3--6}\label{app:arith}
+
+In this appendix we give the character estimates that complete Lemma~\ref{lem:char}, the Iwasawa-module proofs of~\eqref{eq:h2-tensor}--\eqref{eq:h2-op}, the completed enveloping-algebra specialization proof of \S\ref{sec:spec-deg}, and the Poitou--Tate and semistable weight bounds for Lemma~\ref{lem:kappa}.
+
+\subsection{Character bounds completing Lemma~\ref{lem:char}}
+
+On the compact real form $\USp(2g)$ we have $x = \tr(s \mid H) \in [-2g, 2g]$ and $u = 1$. The larger root modulus in~\eqref{eq:trace} is $1$ on $[-2, 2]$ and is $(|x| + \sqrt{x^2 - 4})/2$ elsewhere, where it attains its maximum $R$ only at $\pm I$. Near $I$ we write $s = \exp Y$ with $Y$ skew-Hermitian; then $2g - x$ has positive definite quadratic term $\tr(Y^* Y)/2$, and by negation we obtain the same expansion near $-I$. Hence the logarithm of the maximum root modulus drops by at least $c \|Y\|^2$ near $\pm I$ and by a fixed positive constant away from $\pm I$. Since Haar measure has smooth bounded density in $D$ real coordinates near $\pm I$, we integrate~\eqref{eq:trace} in absolute value and evaluate the Gaussian integral so that we derive
+\[
+  \int_{\USp(2g)} |\tr(s \mid V_n)|\, ds \ll_g b_n n^{-D/2}.
+\]
+By character orthogonality and $|\tr(s \mid E_\lambda)| \le e_\lambda$ we establish the first inequality in~\eqref{eq:char-bounds}.
+
+For the tail bound we evaluate~\eqref{eq:trace} at the torus element $s_t \in S$ whose eigenvalues are $e^t$ and $e^{-t}$ on the first symplectic pair and $1$ on the remaining pairs. For small $t > 0$ we bound the larger root above by $R \exp(C_g t^2)$, while every subtracted term in~\eqref{eq:trace} is positive. Every copy of $E_\lambda$ in $V_n$ contributes at least $\exp(t\lambda_1)$ to $\tr(s_t \mid V_n)$. At $B = \sqrt{n}\log n$ we set $t = c B / n$ for a small constant $c > 0$, and we deduce that
+\[
+  \sum_{\lambda_1 > B} m_{n,\lambda} \ll_g b_n \exp(-c' B^2/n).
+\]
+Since every occurring weight satisfies $\lambda_1 \le n$ by tensor degree, the Weyl dimension formula adds at most a fixed polynomial factor in $n$ that we absorb as we shrink $c'$. Since the longest Weyl element acts on weights by negation, every $E_\lambda$ is self-dual and we recover~\eqref{eq:char-bounds} for $V_n^*$ as well.
+
+\subsection{Proof of \texorpdfstring{\eqref{eq:h2-tensor}}{(8)} and finite generation of \texorpdfstring{$M$}{M}}
+
+Let $B$ be a finitely generated left $\Lambda$-module with its compact topology, which we express as the inverse limit of its finite quotients $B/\mathfrak{m}^s B$ by powers of the maximal ideal $\mathfrak{m} \subset \Lambda$. Since $p$ is odd, continuous cohomology on finite $p$-primary modules is finite and is zero above degree two~\cite[I.4.10(c), I.4.15]{Mil06}. Continuous cochains commute with the inverse limit and have surjective transition maps (which we lift as finite-valued maps), while $\varprojlim^1$ is zero on inverse systems of finite groups. Thus $H^i(G_{F,T}, B(1))$ is compact, vanishes for $i > 2$, and is the inverse limit of the cohomology of the finite quotients.
+
+Given any short exact sequence of finitely generated compact $\Lambda$-modules, we build a continuous set-theoretic section recursively on finite cosets from a decreasing basis of open subgroups. From this we obtain long exact sequences in continuous cohomology, whence $H^2(G_{F,T}, -(1))$ is right exact. Then we present $B$ by finite free $\Lambda$-modules. On free modules~\eqref{eq:h2-tensor} is immediate (a morphism acts by the same matrix of right multiplications on $M$), and by passing to cokernels we derive~\eqref{eq:h2-tensor} with the ordinary algebraic tensor product.
+
+The right $\Lambda$-action on $M$ is continuous (as is clear on finite coefficient quotients), and homomorphisms of compact coefficients induce continuous maps on cohomology. By~\eqref{eq:h2-tensor} the quotient $M / M\mathfrak{m}$ is finite. In $M$ we choose lifts of its generators whose $\Lambda$-span is closed since it is the continuous image of a finite product of compact rings. Since $M\mathfrak{m}^s$ maps to zero in cohomology modulo $\mathfrak{m}^s$, this closed span surjects onto every quotient $M / M\mathfrak{m}^s$ and therefore equals $M$. Thus we have shown that $M$ is finitely generated as a right $\Lambda$-module.
+
+\subsection{Proof of \texorpdfstring{\eqref{eq:shapiro-rank}}{(9)}, Ore torsion, and \texorpdfstring{\eqref{eq:h2-op}}{(10)}}
+
+Every finite place in $T$ has infinite decomposition image in $\Gamma$ by the local cyclotomic character at $p$ and the infinite order of the residue cardinality in $\mathbb{Z}_p^\times$ away from $p$. By orbit counting in the Galois tower we deduce that $t_a = o(q^h)$ and hence $h > 0$.
+
+Into~\eqref{eq:h2-tensor} we substitute $B = \mathbb{Z}_p[\Gamma/\Gamma_a]$. Since $T$ contains all places over $p$ and all archimedean places (and real places have trivial $p$-cohomology for odd $p$), by Shapiro's lemma we identify the rational rank of $M_{\Gamma_a}$ with $h^2(G_{F_a, T}, k(1))$. By Kummer theory and the Dirichlet unit theorem we have
+\[
+  h^1(G_{F_a, T}, k(1)) = r_1 + r_2 - 1 + t_a,
+\]
+where $r_1$ and $r_2$ count real places and complex pairs of $F_a$. At finite level, classes correspond to elements whose valuations are divisible by $p^j$ outside $T$ modulo $p^j$-th powers, and the quotient by $T$-unit classes is the $p^j$-torsion of the finite $T$-class group, which vanishes in the inverse limit. Since $h^0 = 0$ and the global Euler characteristic is $-r_1 - r_2$ by~\cite[I.5.1]{Mil06} (using odd $p$ at real places), we derive~\eqref{eq:shapiro-rank}. To pass to rational coefficients we use compactness of the cochain domain and we clear denominators: for a finite free $\mathbb{Z}_p$-lattice, reduction modulo $p$ and compactness show that the cohomology groups are finitely generated over $\mathbb{Z}_p$, and after we divide the finite Euler formula modulo $p^j$ in logarithms by $j$ we recover the rational formula since the torsion terms have bounded size.
+
+Suppose for contradiction that $M$ has positive rank over the Ore division ring of fractions of $\Lambda$. Then we project onto one coordinate and clear common left denominators on a finite generating set, by which we build a nonzero right-linear map $M \to \Lambda$. Dividing by the highest power of $p$ that divides its image (which exists by $p$-adic separatedness), we produce an image that contains an element $\delta \in \Lambda$ whose reduction $\bar\delta \in \mathbb{F}_p[[\Gamma]]$ is nonzero. After we pass to $\Gamma_a$-coinvariants, the image contains $\delta \mathbb{Z}_p[\Gamma/\Gamma_a]$, whose $\mathbb{Z}_p$-rank is at least the $\mathbb{F}_p$-rank of multiplication by $\bar\delta$ on $\mathbb{F}_p[\Gamma/\Gamma_a]$.
+
+For the augmentation filtration, the associated graded ring of $\mathbb{F}_p[\Gamma/\Gamma_a]$ is the truncated polynomial ring in $h$ variables modulo their $q$-th powers. The variables that come from a uniform ordered basis are initial forms of the generator differences whose $q$-th powers are zero in the finite quotient in characteristic $p$, and since the augmentation ideal of a finite $p$-group over $\mathbb{F}_p$ is nilpotent we identify this graded surjection as an isomorphism by total dimension $q^h$. If the initial form of $\bar\delta$ in $\mathbb{F}_p[[\Gamma]]$ has degree $c$, its products with all monomials whose individual exponents are strictly less than $q - c$ are linearly independent degree by degree since none reaches exponent $q$. Thus we bound the $\mathbb{F}_p$-rank below by $(q - c)^h$ for $q > c$, which contradicts~\eqref{eq:shapiro-rank} since $t_a = o(q^h)$.
+
+Hence $M$ is torsion in the Ore sense, and each generator $u_i$ of $M$ is killed on the right by some nonzero $\delta_i \in \Lambda$. We therefore present $M$ as a quotient of $\bigoplus_i \Lambda/\delta_i \Lambda$ and we tensor with any finite free $\mathbb{Z}_p$-lattice $B$ via~\eqref{eq:h2-tensor}. Since each cyclic summand contributes a cokernel whose $k$-dimension is equal to $\dim_k \ker(\delta_i \mid B \otimes k)$, we deduce~\eqref{eq:h2-op}.
+
+\subsection{Specialization in \texorpdfstring{$\mathcal{A}$}{A} completing \texorpdfstring{\S\ref{sec:spec-deg}}{Section 5.1}}
+
+From the inclusion $\Gamma \hookrightarrow G$ we obtain an injective map $\Lambda \to \mathbb{Z}_p[[G]]$: the intersections of normal open subgroups of $G$ with $\Gamma$ are cofinal among neighborhoods of the identity, and at each finite level the subgroup inclusion is injective on group rings. With the generator $1 + p$ in the first factor we write $\mathbb{Z}_p[[G]] = \mathbb{Z}_p[[S_1]][[T_0]]$ where $T_0 = [1 + p] - 1$.
+
+In $\mathfrak{s} = \mathfrak{sp}_{2g}(\mathbb{Z}_p)$ we pick an ordered $\mathbb{Z}_p$-basis $X_1, \dots, X_D$ that consists of integral root vectors and diagonal toral generators. Since $p$ is odd, via the matrix logarithm and exponential we identify $S_1$ with $p\mathfrak{s}$ by the symplectic adjoint identity, under which the congruence subgroups correspond to $p^a \mathfrak{s}$ for $a \ge 1$. Raising to the $p$-th power shifts the level by one, commutators add levels, and the basis generators that we chose span the first quotient. By successive approximation we therefore deduce that $S_1$ is uniform and is generated by the elements $\exp(p X_i)$.
+
+As in~\cite[\S10.4, pp.~535--536]{AW13} we map each $\exp(p X_i)$ to the same exponential series in $\mathcal{A}$. These series converge since $p$ is odd, and by the Campbell--Hausdorff formula on $p\mathfrak{s}$ we form a group homomorphism. Since $\exp(p X_i) - 1 \in p\mathcal{A}$, we extend it to a continuous algebra homomorphism $\mathbb{Z}_p[[S_1]] \to \mathcal{A}$. On the group side we set $y_i = \exp(p X_i) - 1$, where every measure has a unique ordered expansion $\sum_\alpha a_\alpha y^\alpha$ with $a_\alpha \in \mathbb{Z}_p$ by the uniform basis theorem modulo $p$ and successive lifting~\cite[\S3.1]{AB06}. In $\mathcal{A}$ the image of $y^\alpha$ is $p^{|\alpha|} X^\alpha$ modulo $p^{|\alpha|+1}$. Given a nonzero measure, we divide by $p^r$ where $r = \min_\alpha (v_p(a_\alpha) + |\alpha|)$; the terms that achieve this minimum form a nonzero linear combination of distinct PBW monomials modulo $p$, from which we conclude that the map is injective. On every integral algebraic representation this map recovers the group action, since differentiating along a one-parameter exponential yields the exponential of the differential near zero and on $p\mathfrak{s}$ both sides are convergent power series on the unit disc that agree throughout.
+
+In $\mathcal{A}[[T_0]]$ we write the image of $\delta$ as $\sum_{l \ge 0} a_l T_0^l$ with $a_l \in \mathcal{A}$ not all zero. Under its $p$-adic norm, $\mathcal{A}$ is the space of integral PBW coefficient sequences that tend to zero since $U(\mathfrak{s})$ is free over $\mathbb{Z}_p$. Hence
+\[
+  f(t) = \sum_{l \ge 0} a_l t^l, \qquad t \in p\mathbb{Z}_p,
+\]
+is a convergent function valued in this complete normed module. For $f$ we select a nonzero scalar PBW coordinate, which has only finitely many zeros in $p\mathbb{Z}_p$ by Strassmann's theorem. At each common zero of all coordinates we divide out the minimum order of vanishing among the nonzero coordinates at once. In the variable $t/p$ the series is restricted, and when we translate to any point of the unit disc the binomial formula preserves restricted series: in $t/p$ the tail $l > N$ contributes norm at most $p^{-N}$ to every translated coefficient uniformly in the PBW index, whereas each of the finitely many terms with $l \le N$ tends to zero in the PBW index. Once we delete the vanishing initial terms and translate back (allowing scalar constants in $k$), we build a continuous nowhere-vanishing function $f_0 \colon p\mathbb{Z}_p \to \mathcal{A}[1/p]$.
+
+At each $t \in p\mathbb{Z}_p$ we divide $f_0(t)$ by the power of $p$ that gives its exact content. By the ultrametric inequality the resulting reduction in $\mathcal{A}/p\mathcal{A}$ is locally constant. Compactness of $p\mathbb{Z}_p$ leaves finitely many nonzero reductions, whence their ordinary PBW degrees have a common upper bound $a$. At scalar weight $j$ we plug in $t = (1 + p)^j - 1$, which takes distinct values for distinct integers $j$. If we discard the finite set $J_\delta$ of integers that land on common zeros, we prove the claim of \S\ref{sec:spec-deg}.
+
+\subsection{Poitou--Tate and semistable weight bounds for Lemma~\ref{lem:kappa}}
+
+First we consider the kernel of localization of $H^1(G_{K,T}, V_n)$ at all places in $T$, whose dimension is at most $h^2(G_{K,T}, V_n^*(1))$ by Poitou--Tate duality~\cite[I.4.10(a)]{Mil06}. Explicitly we intersect the rational kernel with the image of lattice cohomology and we multiply a basis of integral lifts by a power of $p$ to kill their local torsion images. Suppose that the rational kernel has dimension $s$. Then reduction modulo $p^j$ gives at least $p^{js - O(1)}$ classes in the finite strict kernel, since the kernel of reduction on integral cohomology is $p^j$ times the module. Meanwhile the finite dual kernel injects into degree-two cohomology of the dual twisted lattice modulo $p^j$, whose cardinality is at most $p^{j h^2 + O(1)}$ by cohomological dimension two. Letting $j \to \infty$ lets us deduce that $s \le h^2(G_{K,T}, V_n^*(1))$.
+
+At each finite place $v \in T$ with $v \nmid p$, by local Euler characteristic and local duality~\cite[I.2.3, I.2.8]{Mil06} we have
+\[
+  h^1(G_v, V_n) = h^0(G_v, V_n) + h^0(G_v, V_n^*(1)),
+\]
+whereas archimedean places have zero $H^1$. Locally at $v$ we pass to a fixed finite extension $K_v'/K_v$ over which $X$ acquires semistable reduction, where restriction to an open subgroup can only increase $h^0$. The weight filtration on $H^1$ of a semistable curve is concentrated in degree one and obeys weight-monodromy purity centered at $+1$ by~\cite[Satz~2.10 and Satz~2.13]{RZ82} (which is recorded in~\cite[Definition~2.6 and Proposition~3.7]{BL23}), whence on its dual $H$ it is centered at $-1$. Since the monodromy operator has square zero by the Jacobian case~\cite[Theorem~3.1]{Ill21} (\cite[Expos\'e~IX, \S3.5]{SGA7}), the two extreme multiplicities coincide and no other weights occur. Since the unipotent correction is trivial on the associated graded of the monodromy filtration, we match the eigenvalues of a lift of geometric Frobenius on $H$ with those of the Weil--Deligne Frobenius: their weights lie in $\{0, -1, -2\}$ and we have at most $g$ eigenvalues of weight $0$ counting multiplicity.
+
+\section{The degree-one equality case via the Albanese map}\label{app:albanese}
+
+In this appendix we prove the two geometric assertions that we used in \S\ref{sec:deg1}: that $P$ projects surjectively onto $H_j$ for every active $j$, and that if the image of $P$ in $H_i \oplus H_j$ is the graph of an isomorphism for an active $j$, then $j \in J$.
+
+Over $\bar k$ we pick a smooth projective compactification $\overline{Z}$ of $Z_{\bar k}$ that resolves the graphs of all projections $\rho_j \colon Z_{\bar k} \to X_j$ until each extends to a morphism $\overline{Z} \to X_j$ (for instance a resolution of the projective closure of $Z_{\bar k}$ that is an isomorphism on $Z_{\bar k}$). The abelianization of the de Rham fundamental group of $Z_{\bar k}$ is its first de Rham homology, which classifies extensions of the trivial connection by itself. If we spread all data to a finitely generated characteristic-zero field and embed into $\mathbb{C}$ (where we move loops off the boundary), we deduce that first homology surjects from $Z_{\bar k}$ onto $\overline{Z}$. By the Albanese identification on first homology and exactness up to isogeny, we identify the image $P \subset \bigoplus_j H_j$ with the homology of the image abelian variety of $\Alb(\overline{Z})$ inside $\prod_j J_j$. Since the Abel--Jacobi image of a curve generates its Jacobian after we translate to the origin, $P$ projects onto $H_j$ for every active $j$.
+
+Now assume that $j$ is active and that the image of $P$ in $H_i \oplus H_j$ is the graph of an isomorphism. At $\rho_i(a)$ and $\rho_j(a)$ we base the two Abel--Jacobi immersions $\Alb_i \colon X_i \hookrightarrow J_i$ and $\Alb_j \colon X_j \hookrightarrow J_j$ such that both send $a \in Z(k)$ to the origin. The image abelian variety $A \subset J_i \times J_j$ is then of dimension $g$, and its two projections $p_i \colon A \to J_i$ and $p_j \colon A \to J_j$ are isogenies. Then we pick a common positive integer $N$ that is divisible by both isogeny degrees and we choose complementary isogenies $\psi_i \colon J_i \to A$ and $\psi_j \colon J_j \to A$ that satisfy
+\[
+  \psi_i \circ p_i = [N]_A = \psi_j \circ p_j,
+\]
+and we put $\alpha_i = \psi_i \circ \Alb_i \colon X_i \to A$ and $\alpha_j = \psi_j \circ \Alb_j \colon X_j \to A$. The compositions $\alpha_i \circ \rho_i$ and $\alpha_j \circ \rho_j$ induce the same map on first homology and send $a$ to $0 \in A$, whence $\alpha_i \circ \rho_i = \alpha_j \circ \rho_j$ identically on $Z_{\bar k}$.
+
+Thus $\alpha_i(X_i)$ and $\alpha_j(X_j)$ are the same curve $C \subset A$, and we claim that both $\alpha_i \colon X_i \to C$ and $\alpha_j \colon X_j \to C$ are birational. Otherwise, since $\ker \psi_i$ is finite, we find a nonzero translation $t \in \ker \psi_i$ that meets $\Alb_i(X_i)$ in infinitely many translates of points of $\Alb_i(X_i)$ and therefore preserves $\Alb_i(X_i)$. Such a translation induces a nontrivial automorphism of $X_i$ that acts trivially on $H^0(X_i, \Omega^1)$, since holomorphic differentials on $X_i$ are restrictions of translation-invariant differentials from $J_i$. Yet for $g \ge 2$ the canonical map is an embedding when $X_i$ is nonhyperelliptic, and when $X_i$ is hyperelliptic its only nontrivial deck transformation acts by $-1$ on $H^0(X_i, \Omega^1)$, which is a contradiction. By normalizing $C$ we produce the geometric isomorphism $\phi_j = \alpha_j^{-1} \circ \alpha_i \colon X_i \xrightarrow{\sim} X_j$ that satisfies $\rho_j = \phi_j \circ \rho_i$, first generically and hence everywhere on $Z_{\bar k}$. Thus $j \in J$.
+
+\section{Horizontal dimension and formal germ extraction}\label{app:horiz}
+
+In this appendix we recall the algebraic path-torsor construction from \S\ref{sec:path-bundles} and we prove Lemma~\ref{lem:horiz} together with the formal germ extraction of \S\ref{sec:germ}.
+
+\subsection{Path torsors and proof of Lemma~\ref{lem:horiz}}
+
+First we recall how we construct $P_m(Z) \to Z$ in \S\ref{sec:path-bundles}. The isomorphisms from the fibre functor at $a$ to the varying fibre functor on algebraic unipotent connections form a torsor whose horizontal transport is that of the vector bundles. By passing to the quotient by the $(m+1)$-st lower central subgroup we form the depth-$m$ path torsor $P_m(Z) \to Z$ under $G_m(Z)$. This torsor is algebraic of finite type since the first de Rham cohomology of $Z$ is finite dimensional and the Lie algebra is generated modulo the lower central series by its abelianization. By this construction we also obtain functoriality for pullback of connections, and the compatible projections $P_m(Z) \to P_{m-1}(Z)$ are torsors under $C_m(Z)$ (in~\cite[\S3]{Bet23b} and~\cite[\S3.5]{Dog24} one finds the pointed universal-object description).
+
+\begin{proof}[Proof of Lemma~\ref{lem:horiz}]
+By flatness in characteristic zero we have a unique formal horizontal lift through the identity. For the function fields we set $E_1 = k(V)$ and $M_1 = \Frac k[[t_1, \dots, t_r]]$. Since $V$ is the Zariski closure of the lifted formal germ in $P_m(Z)$, no nonzero regular function on an affine neighborhood of the lifted origin in $V$ is zero on the germ, and hence from the lifted germ we obtain a field embedding $E_1 \hookrightarrow M_1$. Let $\Omega$ be the principal connection form with values in $\mathfrak{g} = \Lie G_m(Z)$ that we restrict to the rational differentials of $E_1$ over $k$. The $r$ partial derivatives $\partial/\partial t_1, \dots, \partial/\partial t_r$ on $M_1$ restrict to derivations of $E_1$ into $M_1$ that annihilate $\Omega$ by contraction. Since the germ is immersive at the origin, an invertible minor of the coordinate differential on the base shows that these $r$ derivations are linearly independent over $M_1$.
+
+Among the scalar components of $\Omega$ we pick a maximal $E_1$-linearly independent subsystem and we write the remaining components as $E_1$-linear combinations of them. By flatness the exterior derivative of every component is a constant-coefficient sum of wedges of components. If we differentiate the linear relations and contract with any of the $r$ partial derivatives (valued in $\Omega^1_{E_1/k} \otimes_{E_1} M_1$), all wedge terms vanish and we obtain a linear relation on the independent subsystem whose coefficients are the partial derivatives of the original $E_1$-coefficients. Every coefficient therefore has all partial derivatives equal to zero. Since the common constants in $M_1$ are equal to $k$ (as follows when we embed $M_1$ into the iterated Laurent series field), the generic image of $\Omega$ is the scalar extension of a fixed subspace $\mathfrak{h} \subset \mathfrak{g}$. If we evaluate the structure equation
+\[
+  d\Omega = -\tfrac{1}{2}[\Omega, \Omega]
+\]
+on two generic tangent vectors with prescribed images, we force their bracket into $\mathfrak{h}$, and therefore $\mathfrak{h}$ is a Lie subalgebra of $\mathfrak{g}$.
+
+If $\mathfrak{h}$ were proper, it could not surject onto $\mathfrak{g}/[\mathfrak{g}, \mathfrak{g}]$: lifts that span the abelianization generate every successive lower central quotient by brackets and hence generate the nilpotent Lie algebra $\mathfrak{g}$. Then we exponentiate a nonzero linear functional that kills $\mathfrak{h} + [\mathfrak{g}, \mathfrak{g}]$ and we build a nontrivial additive character $\psi \colon G_m(Z) \to \mathbb{G}_a$. By pushing $P_m(Z)$ out along $\psi$ we extract a horizontal section over $E_1$ from the tautological point over $E_1$. In a rational trivialization of this additive torsor, a rational $1$-form $\omega$ over $k(Z)$ becomes exact over $E_1$.
+
+To finish we show that $\omega$ is already exact over $k(Z)$. For this we pick a separating transcendence basis of $E_1/k(Z)$, trace a primitive of $\omega$ down to the purely transcendental extension, and divide by the finite degree. Summing over embeddings shows that trace commutes with differentiation for a finite separable extension, and the resulting primitive has zero relative differential and therefore lies in $k(Z)$. Thus we build a rational horizontal section of the additive torsor over $Z$, which is automatically regular on $Z$: in a regular local trivialization its differential is regular, whereas a pole of positive order along a divisor would create a pole of the differential in characteristic zero, and normality extends regularity across higher codimension. However, $\psi$ determines the extension of the unit connection by itself that is attached to its two-dimensional upper unitriangular representation, and a regular horizontal section of the additive torsor splits that extension, contradicting Tannaka duality for a nonzero character $\psi$. Hence $\mathfrak{h} = \mathfrak{g}$, and combining $\dim \mathfrak{g}$ with the $r$ independent kernel directions lets us prove~\eqref{eq:horiz}.
+\end{proof}
+
+\subsection{Proof of the formal germ extraction in \texorpdfstring{\S\ref{sec:germ}}{Section 9.2}}
+
+Suppose that $j_n^{-1}(\mathcal{B}_n) \subset Y(k)$ has infinite projection at a place of $K$ above $P_0$. First we cover the compact $p$-adic manifold $Y(k)$ by finitely many closed coordinate polydiscs in affine charts that we choose small enough that the coordinates of $j_n$ and the algebraic chart functions are restricted power series (using \'etale algebraic parameters for the polydiscs). Then we pick one polydisc on which the projection of the solution set is infinite, and we write $B$ for the set of solutions in that polydisc.
+
+In the Tate algebra of that polydisc we let $I_B$ be the radical ideal of all restricted power series that vanish on $B$. By noetherianity the zero scheme of $I_B$ has finitely many irreducible components. Among them we choose one component on which the points of $B$ have infinite projection, and we let $A$ be its integral domain of functions. By choice of $I_B$ and irreducibility, the points of $B$ that lie on this component outside the other components are Zariski dense in $\Spec A$. In the affine chart of $Y$ we take the Zariski closure of the image of $\Spec A$ and we let $Z$ be its smooth locus. By density of $k$-points and characteristic zero this closure is geometrically integral. Moreover at least one geometric projection above the specified place is nonconstant on $Z_{\bar k}$, since otherwise the projection of $B$ on the component would be constant.
+
+By~\cite[Ch.~2]{Bos14} we take a finite Noether normalization of $A$ by a Tate algebra. Separability and finiteness imply that this morphism is \'etale over a nonempty Zariski open subset of the base. Since $A$ is an integral domain, the intersection on $\Spec A$ of the preimage of $Z$ with this \'etale locus is a nonempty Zariski open subset. By density of the points of $B$ off the other components, we pick a rational point $a \in B$ in this intersection. Describing the completion of a Tate algebra at a rational point by translation lets us identify the completion with
+\[
+  \widehat{A}_a \simeq k[[t_1, \dots, t_r]], \qquad r = \dim A > 0.
+\]
+The natural map $A \to \widehat{A}_a$ is injective by localization and the Krull intersection theorem. The induced formal germ $\Spf k[[t_1, \dots, t_r]] \to Z$ through $a$ is immersive (since the original polydisc parameters give generators of the maximal ideal of the completed quotient) and is Zariski dense in $Z$ by injectivity.
+
+Now consider the morphism $\Spec A \to L_n$ that is defined by the analytic coordinates of $j_n$. The preimage of the constructible set $\mathcal{B}_n$ is constructible and contains a Zariski-dense subset of $\Spec A$, whence it contains the generic point of $\Spec A$. By injectivity of $A \hookrightarrow k[[t_1, \dots, t_r]]$, the generic point of the formal germ maps into $\mathcal{B}_n$ as well. Thus we have proved both assertions of \S\ref{sec:germ}.
+
+\begin{thebibliography}{BDCKW18}
+
+\bibitem[AIK15]{AIK15}
+F.~Andreatta, A.~Iovita, and M.~Kim, \emph{A $p$-adic nonabelian criterion for good reduction of curves}, Duke Math.\ J.\ \textbf{164} (2015), 2597--2642.
+
+\bibitem[AB06]{AB06}
+K.~Ardakov and K.~A.~Brown, \emph{Ring-theoretic properties of Iwasawa algebras: a survey}, Doc.\ Math., Extra Volume: John~H.~Coates' Sixtieth Birthday (2006), 7--33.
+
+\bibitem[AW13]{AW13}
+K.~Ardakov and S.~Wadsley, \emph{On irreducible representations of compact $p$-adic analytic groups}, Ann.\ of Math.\ (2) \textbf{178} (2013), 453--557.
+
+\bibitem[BDCKW18]{BDCKW18}
+J.~S.~Balakrishnan, I.~Dan-Cohen, M.~Kim, and S.~Wewers, \emph{A non-abelian conjecture of Tate--Shafarevich type for hyperbolic curves}, Math.\ Ann.\ \textbf{372} (2018), 369--428.
+
+\bibitem[Bet23a]{Bet23a}
+L.~A.~Betts, \emph{Weight filtrations on Selmer schemes and the effective Chabauty--Kim method}, Compos.\ Math.\ \textbf{159} (2023), 1531--1605.
+
+\bibitem[Bet23b]{Bet23b}
+L.~A.~Betts, \emph{Local constancy of pro-unipotent Kummer maps}, Proc.\ Lond.\ Math.\ Soc.\ (3) \textbf{127} (2023), 836--888.
+
+\bibitem[BL23]{BL23}
+L.~A.~Betts and D.~Litt, \emph{Semisimplicity of the Frobenius action on $\pi_1$}, in \emph{$p$-adic Hodge Theory, Singular Varieties, and Non-Abelian Aspects}, Simons Symposia, Springer, Cham, 2023, pp.~17--64.
+
+\bibitem[BCFN26]{BCFN26}
+D.~Bl\'azquez-Sanz, G.~Casale, J.~Freitag, and J.~Nagloo, \emph{A differential approach to Ax--Schanuel, I}, arXiv:2102.03384v5, 1 June 2026.
+
+\bibitem[BK90]{BK90}
+S.~Bloch and K.~Kato, \emph{$L$-functions and Tamagawa numbers of motives}, in \emph{The Grothendieck Festschrift}, Vol.~I, Progr.\ Math.\ \textbf{86}, Birkh\"auser, Boston, 1990, pp.~333--400.
+
+\bibitem[Bos14]{Bos14}
+S.~Bosch, \emph{Lectures on Formal and Rigid Geometry}, Lecture Notes in Math.\ \textbf{2105}, Springer, Cham, 2014.
+
+\bibitem[Cha41]{Cha41}
+C.~Chabauty, \emph{Sur les points rationnels des courbes alg\'ebriques de genre sup\'erieur \`a l'unit\'e}, C.\ R.\ Acad.\ Sci.\ Paris \textbf{212} (1941), 882--885.
+
+\bibitem[CK10]{CK10}
+J.~Coates and M.~Kim, \emph{Selmer varieties for curves with CM Jacobians}, Kyoto J.\ Math.\ \textbf{50} (2010), 827--852.
+
+\bibitem[Col85]{Col85}
+R.~F.~Coleman, \emph{Effective Chabauty}, Duke Math.\ J.\ \textbf{52} (1985), 765--770.
+
+\bibitem[Dog24]{Dog24}
+N.~Dogra, \emph{Unlikely intersections and the Chabauty--Kim method over number fields}, Math.\ Ann.\ \textbf{389} (2024), 1--62.
+
+\bibitem[EH22]{EH22}
+J.~S.~Ellenberg and D.~R.~Hast, \emph{Rational points on solvable curves over $\mathbb{Q}$ via non-abelian Chabauty}, Int.\ Math.\ Res.\ Not.\ IMRN \textbf{2022}, no.~19, 14770--14796.
+
+\bibitem[Fal83]{Fal83}
+G.~Faltings, \emph{Endlichkeitss\"atze f\"ur abelsche Variet\"aten \"uber Zahlk\"orpern}, Invent.\ Math.\ \textbf{73} (1983), 349--366.
+
+\bibitem[SGA7]{SGA7}
+A.~Grothendieck, \emph{Groupes de monodromie en g\'eom\'etrie alg\'ebrique (SGA~7~I)}, Lecture Notes in Math.\ \textbf{288}, Springer, Berlin, 1972, Expos\'e~IX.
+
+\bibitem[Hai11]{Hai11}
+R.~Hain, \emph{Rational points of universal curves}, J.\ Amer.\ Math.\ Soc.\ \textbf{24} (2011), 709--769.
+
+\bibitem[HK06]{HK06}
+J.~Hornbostel and G.~Kings, \emph{On non-commutative twisting in \'etale and motivic cohomology}, Ann.\ Inst.\ Fourier (Grenoble) \textbf{56} (2006), 1257--1279.
+
+\bibitem[Ill21]{Ill21}
+L.~Illusie, \emph{Grothendieck and vanishing cycles}, Ann.\ Fac.\ Sci.\ Toulouse Math.\ (6) \textbf{30} (2021), 83--115.
+
+\bibitem[Kim05]{Kim05}
+M.~Kim, \emph{The motivic fundamental group of $\mathbb{P}^1 \setminus \{0,1,\infty\}$ and the theorem of Siegel}, Invent.\ Math.\ \textbf{161} (2005), 629--656.
+
+\bibitem[Kim09]{Kim09}
+M.~Kim, \emph{The unipotent Albanese map and Selmer varieties for curves}, Publ.\ Res.\ Inst.\ Math.\ Sci.\ \textbf{45} (2009), 89--133.
+
+\bibitem[LLS+23]{LLS+23}
+Y.~H.~J.~Lam, Y.~Liu, R.~Sharifi, P.~Wake, and J.~Wang, \emph{Generalized Bockstein maps and Massey products}, Forum Math.\ Sigma \textbf{11} (2023), e5.
+
+\bibitem[LV20]{LV20}
+B.~Lawrence and A.~Venkatesh, \emph{Diophantine problems and $p$-adic period mappings}, Invent.\ Math.\ \textbf{221} (2020), 893--999.
+
+\bibitem[Mil06]{Mil06}
+J.~S.~Milne, \emph{Arithmetic Duality Theorems}, second edition, BookSurge, Charleston, SC, 2006.
+
+\bibitem[RZ82]{RZ82}
+M.~Rapoport and Th.~Zink, \emph{\"Uber die lokale Zetafunktion von Shimuravariet\"aten. Monodromiefiltration und verschwindende Zyklen in ungleicher Charakteristik}, Invent.\ Math.\ \textbf{68} (1982), 21--101.
+
+\bibitem[Zeh26]{Zeh26}
+S.~Zehavi, \emph{The Chabauty--Kim dimension inequality via noncommutative Iwasawa theory}, arXiv:\allowbreak 2611.18218v2, 11 December 2026.
+
+\end{thebibliography}
+
+\end{document}
