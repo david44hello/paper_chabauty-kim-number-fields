@@ -1,10 +1,11 @@
 # Kim's (2005) Nonabelian Chabauty Method Proves Mordell's Conjecture Over Every Number Field
 
-**Author:** Dave Goel ([ORCID 0009-0008-7568-1943](https://orcid.org/0009-0008-7568-1943))  
-**Release:** `v1.10` (December 16, 2026)  
-**Preprint:** [Hexagon `2612.03058`](https://hexagonmath.org/2612.03058) · [Zenodo Concept DOI `10.5281/zenodo.25306139`](https://doi.org/10.5281/zenodo.25306139) (`v1.10`: [10.5281/zenodo.25306140](https://doi.org/10.5281/zenodo.25306140))
-
-This repository contains the frozen manuscript (`v1.10`), public LaTeX source, figures, and Lean 4 formalization companion (`lean/` and `comparator/`) for *Kim's (2005) Nonabelian Chabauty Method Proves Mordell's Conjecture Over Every Number Field*.
+**Author:** Dave Goel (ORCID: [0009-0008-7568-1943](https://orcid.org/0009-0008-7568-1943))  
+**Version:** v2  
+**Permanent record:** https://mathpreprints.org/KZRND.ZXHJA  
+**Preprint (Zenodo, v2):** https://doi.org/10.5281/zenodo.25560746  
+**Zenodo (all versions):** https://doi.org/10.5281/zenodo.25306139  
+**Hexagon:** https://hexagonmath.org/2612.03058  
 
 ## Summary
 
@@ -12,27 +13,13 @@ For every smooth projective geometrically connected curve of genus at least two 
 
 ## Repository Contents
 
-| Path | Description |
-| --- | --- |
-| `paper/chabauty_kim_number_fields_v1.10.pdf` | Frozen `v1.10` manuscript PDF (26 pages) |
-| `paper/chabauty_kim_number_fields.tex` | Public LaTeX source for `v1.10` (with `paper/figures/*.pdf`) |
-| `lean/` | Pure-Mathlib Lean 4 (`v4.35.0`) formalization companion (`12` unconditional `PROVED` + `18` conditional `PROVED GIVEN` = `30` declarations, `0` custom axioms) |
-| `comparator/` | Frozen statement definitions and `lake comparator` configuration (`nanoda 0.4.32`) |
-| `SHA256SUMS` | SHA-256 checksums for the manuscript, source, figures, repository metadata, and frozen Lean statement digest |
+- `paper/chabauty_kim_number_fields_v2.pdf` — Frozen `v2` manuscript PDF (26 pages).
+- `paper/chabauty_kim_number_fields_v2.tex` — Public LaTeX source for `v2` (with `paper/figures/*.pdf`).
+- `lean/`, `comparator/` — Pure-Mathlib Lean 4 formalization companion and `lake comparator` harness (pinned at tag [`v1.10`](https://github.com/david44hello/paper_chabauty-kim-number-fields/tree/v1.10/lean), Apache License 2.0).
 
-## Lean 4 Verification Scope
+## Lean 4 Verification
 
-- **Verified declarations (`12` unconditional `PROVED` + `18` conditional `PROVED GIVEN` = `30` declarations, `0` custom axioms):** Given the arithmetic and geometric inputs of the proofs as explicit hypotheses, the deductions proving Theorems A and B and the Corollary are verified in Lean 4 (`v4.35.0`), together with selected counting and linear-algebra steps in Sections 3, 5–8, and 10, checked with `lake comparator` using `nanoda 0.4.32`.
-- **Scope boundary:** Lean's library does not yet contain étale fundamental groups of curves, the duality theorems of Galois cohomology over number fields, or `p`-adic Hodge theory, so those arithmetic and geometric inputs enter as explicit hypotheses documented with their sources.
-
-See [`lean/README.md`](lean/README.md), [`lean/CLAIM_MAP.tsv`](lean/CLAIM_MAP.tsv), and [`lean/AUDIT.md`](lean/AUDIT.md) for the complete statement map, explicit hypotheses, and verification details.
-
-## How to Verify
-
-```bash
-cd lean
-bash scripts/check.sh
-```
+Lean 4 source: https://github.com/david44hello/paper_chabauty-kim-number-fields/tree/v1.10/lean (checked with `lake comparator` using `nanoda` 0.4.32). 12 of 30 checked statements are proved unconditionally (the growth-constant bounds and normal-word recurrence of Section 3 and Lemma 3.1, the binomial filtration bound of Section 5.2, the local weight-count bound of Lemma 6.2, the root-modulus gap of Lemma 7.1, the linear-algebraic place-selection and upstairs-degree steps of Section 7.2 and Theorem B, the graph-isomorphism lemma of Section 8.1, the affine-fibre dimension identity of Lemma 10.1, and two non-vacuity witnesses for equation (7)), and 18 (the remaining growth and trace-decay deductions of Lemma 3.1, Proposition 6.1, equation (13), Theorem A, Lemma 6.2, Lemma 7.1, equation (14), Sections 8.2–8.3, Proposition 8.1, Section 10, Theorem B, and the Corollary) are proved from cited results on Galois cohomology Euler characteristics, Poitou–Tate duality, and completed enveloping algebras together with unformalized own steps of this paper—including the Labute presentation (4), crystalline and algebraic Hodge paths, Selmer schemes, equations (6)–(12), (15)–(16), (19)–(21), and Sections 2, 4–5, 8.1, and 9, passed as theorem inputs (not formalized in Lean, and not custom Lean axioms). The unconditional arithmetic-geometric statements of Theorems A and B, the Corollary, Propositions 5.1, 6.1, and 8.1, and Lemmas 2.1, 3.1, 6.2, 7.1, 9.1, and 10.1 are not formalized as stated.
 
 ## License
 
